@@ -3,271 +3,1984 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image to Link Converter</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <title>RUDRA CLOUD DRIVE — Personal Files, APKs, Images & Videos Vault</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <style>
         :root {
             --bg-main: #0b0f19;
-            --bg-card: rgba(18, 24, 38, 0.85);
-            --border-glass: rgba(255, 255, 255, 0.1);
+            --bg-card: rgba(18, 24, 38, 0.78);
+            --bg-glass: rgba(255, 255, 255, 0.04);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --border-glass-glow: rgba(168, 85, 247, 0.35);
             --text-primary: #f8fafc;
             --text-secondary: #94a3b8;
+            --text-muted: #64748b;
             --primary-gradient: linear-gradient(135deg, #a855f7 0%, #d946ef 50%, #f59e0b 100%);
             --accent-purple: #a855f7;
             --accent-gold: #f59e0b;
             --accent-green: #10b981;
+            --accent-android: #3ddc84;
+            --accent-red: #ef4444;
+            --accent-blue: #38bdf8;
+            --shadow-glow: 0 8px 32px 0 rgba(168, 85, 247, 0.18);
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
-            background: var(--bg-main);
+            background-color: var(--bg-main);
             color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 12% 15%, rgba(168, 85, 247, 0.12), transparent 40%),
+                              radial-gradient(circle at 88% 85%, rgba(245, 158, 11, 0.08), transparent 40%);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-purple); }
+
+        .gradient-text {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-gradient {
+            background: var(--primary-gradient);
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
+        }
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.45);
+        }
+        .btn-gradient:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-glass {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Auth & Public Share Screen */
+        #authView, #publicShareView {
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px;
         }
-        .img-link-box {
-            width: 100%;
-            max-width: 560px;
+        .auth-box {
             background: var(--bg-card);
             border: 1px solid var(--border-glass);
-            border-radius: 20px;
-            padding: 24px;
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(18px);
+            border-radius: var(--radius-lg);
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: var(--shadow-glow);
         }
-        .title {
-            font-size: 1.25rem;
-            font-weight: 800;
-            margin-bottom: 6px;
+        .auth-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-glass);
         }
-        .gradient-text {
-            background: var(--primary-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .drop-area {
-            margin-top: 16px;
-            border: 2px dashed rgba(168, 85, 247, 0.5);
-            background: rgba(168, 85, 247, 0.06);
-            border-radius: 16px;
-            padding: 32px 16px;
-            text-align: center;
+        .auth-switch-btn {
+            padding: 9px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            border-radius: 9px;
             cursor: pointer;
-            transition: 0.25s ease;
+            transition: var(--transition);
         }
-        .drop-area:hover, .drop-area.dragover {
-            border-color: var(--accent-gold);
-            background: rgba(168, 85, 247, 0.14);
-        }
-        .btn-grad {
+        .auth-switch-btn.active {
             background: var(--primary-gradient);
             color: #fff;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 10px;
+        }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
             font-size: 0.78rem;
             font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
         }
-        .btn-glass {
-            background: rgba(255, 255, 255, 0.06);
-            color: #fff;
+        .form-control {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--border-glass);
-            padding: 8px 12px;
-            border-radius: 10px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
+            border-radius: 12px;
+            padding: 11px 14px;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition);
         }
-        .link-list {
-            margin-top: 18px;
+        .form-control:focus {
+            border-color: var(--accent-purple);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 12px 20px;
+        }
+        .nav-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .main-container {
+            max-width: 1300px;
+            margin: 22px auto;
+            padding: 0 20px 60px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        @media(min-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(5, 1fr); }
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            padding: 16px;
+            border-radius: var(--radius-md);
+        }
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-top: 6px;
+        }
+
+        /* Upload Zone */
+        .upload-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 22px;
+        }
+        .drop-box {
+            border: 2px dashed rgba(168, 85, 247, 0.45);
+            background: rgba(168, 85, 247, 0.05);
+            border-radius: var(--radius-md);
+            padding: 28px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .drop-box:hover, .drop-box.dragover {
+            border-color: var(--accent-gold);
+            background: rgba(168, 85, 247, 0.12);
+        }
+
+        /* Upload Progress Bar */
+        .progress-wrapper {
+            display: none;
+            margin-top: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 99px;
+            height: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-glass);
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--primary-gradient);
+            transition: width 0.2s ease;
+        }
+
+        /* Filter Bar */
+        .filter-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .cat-chips {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        .cat-chip {
+            padding: 7px 16px;
+            border-radius: 99px;
+            background: rgba(18, 24, 38, 0.7);
+            border: 1px solid var(--border-glass);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+        .cat-chip.active, .cat-chip:hover {
+            background: var(--primary-gradient);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        /* Files Grid */
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+        @media(min-width: 768px) {
+            .files-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+        }
+        @media(min-width: 1024px) {
+            .files-grid { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        }
+
+        .file-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            max-height: 360px;
-            overflow-y: auto;
+            transition: var(--transition);
         }
-        .link-card {
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid var(--border-glass);
-            border-radius: 14px;
-            padding: 12px;
+        .file-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-glass-glow);
+            box-shadow: var(--shadow-glow);
         }
-        .link-row {
+        .file-thumb {
+            position: relative;
+            width: 100%;
+            height: 165px;
+            background: #070b14;
             display: flex;
-            gap: 6px;
-            margin-top: 8px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
         }
-        .link-input {
-            flex: 1;
-            background: #060911;
+        .file-thumb img, .file-thumb video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.35s ease;
+        }
+        .file-card:hover .file-thumb img {
+            transform: scale(1.04);
+        }
+        .badge-type {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(11, 15, 25, 0.88);
             border: 1px solid var(--border-glass);
-            border-radius: 8px;
-            padding: 7px 10px;
-            color: #e2e8f0;
-            font-size: 0.75rem;
-            font-family: monospace;
-            outline: none;
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 99px;
+            text-transform: uppercase;
         }
-        #toast {
+        .badge-shared {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            background: rgba(16, 185, 129, 0.9);
+            color: #fff;
+            font-size: 0.64rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 99px;
+        }
+        .badge-size {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(11, 15, 25, 0.88);
+            color: var(--accent-gold);
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 99px;
+        }
+        .file-info {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+        .file-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: pointer;
+        }
+        .file-title:hover { color: var(--accent-purple); }
+
+        /* Modal */
+        .modal {
             position: fixed;
-            bottom: 20px;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background: #0f172a;
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 22px;
+            position: relative;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Toast */
+        #toastContainer {
+            position: fixed;
+            bottom: 24px;
             left: 50%;
             transform: translateX(-50%);
-            background: #131b2e;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast {
+            background: rgba(18, 24, 38, 0.96);
             border: 1px solid var(--accent-purple);
             color: #fff;
-            padding: 9px 18px;
+            padding: 11px 20px;
             border-radius: 99px;
-            font-size: 0.8rem;
+            font-size: 0.84rem;
             font-weight: 600;
+            box-shadow: var(--shadow-glow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideUp 0.3s ease forwards;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Multi-Select Checkbox & Bulk Action Bar */
+        .select-checkbox {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 22px;
+            height: 22px;
+            z-index: 10;
+            cursor: pointer;
+            accent-color: var(--accent-purple);
+            transform: scale(1.15);
+        }
+        .file-card.selected {
+            border: 2px solid var(--accent-purple);
+            box-shadow: 0 0 18px rgba(168, 85, 247, 0.35);
+        }
+        .bulk-toolbar {
             display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(168, 85, 247, 0.14);
+            border: 1px solid var(--accent-purple);
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .bulk-toolbar.active {
+            display: flex;
+        }
+
+        /* Notepad Preview Style */
+        .note-thumb-preview {
+            width: 100%;
+            height: 100%;
+            padding: 36px 14px 28px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(15, 23, 42, 0.95));
+            color: #cbd5e1;
+            font-size: 0.76rem;
+            line-height: 1.45;
+            text-align: left;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 5;
+            -webkit-box-orient: vertical;
+            white-space: pre-wrap;
+            word-break: break-word;
         }
     </style>
 </head>
 <body>
 
-    <!-- IMAGE TO LINK SECTION -->
-    <section class="img-link-box">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div>
-                <h2 class="title"><i class="fa-solid fa-link gradient-text"></i> Image <span class="gradient-text">To Link</span></h2>
-                <p style="font-size:0.8rem; color:var(--text-secondary);">Select ya drag karke kisi bhi image ka direct link banayein</p>
+    <!-- PUBLIC SHARE VIEW (NO LOGIN REQUIRED) -->
+    <div id="publicShareView" style="display: none;">
+        <div class="auth-box" style="max-width: 560px; text-align: center;">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px;">
+                <i class="fa-solid fa-bolt gradient-text" style="font-size: 1.3rem;"></i>
+                <span style="font-size: 1.1rem; font-weight: 800;">RUDRA <span class="gradient-text">CLOUD SHARE</span></span>
             </div>
-            <button id="copyAllBtn" class="btn-grad" style="display:none;" onclick="copyAllLinks()">
-                <i class="fa-regular fa-copy"></i> Copy All
-            </button>
+
+            <div id="publicShareContent">
+                <div style="padding: 30px; color: var(--text-secondary);">
+                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; color: var(--accent-purple);"></i>
+                    <p style="margin-top: 10px; font-size: 0.85rem;">Loading shared file...</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-glass);">
+                <button type="button" class="btn-glass" style="padding: 8px 16px; font-size: 0.8rem;" onclick="app.exitPublicShare()">
+                    <i class="fa-solid fa-arrow-left"></i> Open Rudra Cloud Drive Login
+                </button>
+            </div>
         </div>
+    </div>
 
-        <!-- Upload Dropzone -->
-        <div class="drop-area" id="dropArea" onclick="document.getElementById('imgPicker').click()">
-            <i class="fa-solid fa-cloud-arrow-up gradient-text" style="font-size:2.3rem; margin-bottom:10px;"></i>
-            <div style="font-size:0.95rem; font-weight:700;">Click to Select Images or Drag & Drop</div>
-            <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px;">Supports Single & Multiple Photos (JPG, PNG, WEBP)</div>
-            <input type="file" id="imgPicker" accept="image/*" multiple style="display:none;" onchange="handleImageFiles(this.files)">
+    <!-- LOGIN / REGISTER SCREEN -->
+    <div id="authView">
+        <div class="auth-box">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div style="width: 58px; height: 58px; border-radius: 50%; background: rgba(168,85,247,0.15); border: 1px solid var(--accent-purple); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 1.5rem;">
+                    <i class="fa-solid fa-cloud-arrow-up gradient-text"></i>
+                </div>
+                <h1 style="font-size: 1.45rem; font-weight: 800;">RUDRA <span class="gradient-text">CLOUD DRIVE</span></h1>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Save APKs, Images, Videos & Files (Up to 100 MB) • Public Share Links</p>
+            </div>
+
+            <div class="auth-switch">
+                <button type="button" class="auth-switch-btn active" id="btnModeLogin" onclick="app.setAuthMode('login')">Login</button>
+                <button type="button" class="auth-switch-btn" id="btnModeRegister" onclick="app.setAuthMode('register')">Create Account</button>
+            </div>
+
+            <form onsubmit="event.preventDefault(); app.submitAuth();">
+                <div class="form-group">
+                    <label>Username *</label>
+                    <input type="text" id="authUser" class="form-control" placeholder="e.g. saurabh123" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" id="authPass" class="form-control" placeholder="Enter your password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" id="authSubmitBtn" class="btn-gradient" style="width: 100%; padding: 12px; font-size: 0.95rem; margin-top: 4px;">
+                    <i class="fa-solid fa-right-to-bracket"></i> Login to Cloud Drive
+                </button>
+            </form>
+
+            <div style="margin-top: 16px; text-align: center; font-size: 0.74rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 10px; align-items: center;">
+                <div><i class="fa-solid fa-circle-check" style="color: var(--accent-green);"></i> 100 MB Uploads • APK Support • Direct Share Links</div>
+                <button type="button" class="btn-glass" style="padding: 7px 14px; font-size: 0.76rem; color: var(--accent-gold); border-color: rgba(245, 158, 11, 0.35);" onclick="app.openFirebaseModal()">
+                    <i class="fa-solid fa-database"></i> Firebase Config / Change Server
+                </button>
+            </div>
         </div>
+    </div>
 
-        <!-- Generated Links Output -->
-        <div class="link-list" id="generatedLinksList"></div>
-    </section>
-
-    <div id="toast"></div>
-
-    <script>
-        let generatedImages = [];
-
-        const dropArea = document.getElementById('dropArea');
-        ['dragenter', 'dragover'].forEach(evt => {
-            dropArea.addEventListener(evt, e => { e.preventDefault(); dropArea.classList.add('dragover'); });
-        });
-        ['dragleave', 'drop'].forEach(evt => {
-            dropArea.addEventListener(evt, e => { e.preventDefault(); dropArea.classList.remove('dragover'); });
-        });
-        dropArea.addEventListener('drop', e => {
-            if (e.dataTransfer.files.length) handleImageFiles(e.dataTransfer.files);
-        });
-
-        function handleImageFiles(files) {
-            Array.from(files).forEach(file => {
-                if (!file.type.startsWith('image/')) return;
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        const MAX = 900;
-                        let w = img.width, h = img.height;
-                        if (w > h && w > MAX) { h *= MAX / w; w = MAX; }
-                        else if (h > MAX) { w *= MAX / h; h = MAX; }
-                        canvas.width = Math.round(w);
-                        canvas.height = Math.round(h);
-                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-
-                        const linkData = canvas.toDataURL('image/jpeg', 0.82);
-                        const kb = (new Blob([linkData]).size / 1024).toFixed(1);
-
-                        generatedImages.unshift({
-                            name: file.name,
-                            link: linkData,
-                            size: kb + ' KB'
-                        });
-                        renderLinks();
-                        showToast('✅ Image link generated!');
-                    };
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
-            document.getElementById('imgPicker').value = '';
-        }
-
-        function renderLinks() {
-            const list = document.getElementById('generatedLinksList');
-            const copyAllBtn = document.getElementById('copyAllBtn');
-            copyAllBtn.style.display = generatedImages.length > 1 ? 'inline-flex' : 'none';
-
-            list.innerHTML = generatedImages.map((item, idx) => `
-                <div class="link-card">
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <img src="${item.link}" style="width:48px; height:48px; border-radius:8px; object-fit:cover; background:#000;">
-                        <div style="min-width:0; flex:1;">
-                            <div style="font-size:0.84rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.name}</div>
-                            <div style="font-size:0.72rem; color:var(--accent-green); font-weight:600;">Ready • ${item.size}</div>
+    <!-- MAIN CLOUD DRIVE DASHBOARD -->
+    <div id="driveView" style="display: none;">
+        <header>
+            <div class="nav-container">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-bolt gradient-text" style="font-size: 1.35rem;"></i>
+                    <div>
+                        <div style="font-size: 1.15rem; font-weight: 800;">RUDRA <span class="gradient-text">CLOUD DRIVE</span></div>
+                        <div style="font-size: 0.72rem; color: var(--accent-green); font-weight: 700;">
+                            ● Account: <span id="loggedUsername" style="color: #fff;">@user</span>
                         </div>
-                        <button class="btn-glass" title="Preview Image" onclick="previewImage(${idx})">
-                            <i class="fa-solid fa-eye"></i>
-                        </button>
-                    </div>
-                    <div class="link-row">
-                        <input type="text" class="link-input" value="${item.link}" readonly>
-                        <button class="btn-grad" onclick="copySingleLink(${idx})">
-                            <i class="fa-regular fa-copy"></i> Copy Link
-                        </button>
                     </div>
                 </div>
-            `).join('');
+
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn-glass" style="padding: 8px 12px; font-size: 0.8rem; color: var(--accent-gold);" onclick="app.openFirebaseModal()">
+                        <i class="fa-solid fa-database"></i> Firebase
+                    </button>
+                    <button class="btn-glass" style="padding: 8px 12px; font-size: 0.8rem;" onclick="app.openModal('passwordModal')">
+                        <i class="fa-solid fa-key"></i> Password
+                    </button>
+                    <button class="btn-glass" style="padding: 8px 12px; font-size: 0.8rem; color: var(--accent-red);" onclick="app.logout()">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-container">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div style="font-size: 0.76rem; color: var(--text-muted);">Cloud Storage Used</div>
+                    <div class="stat-value gradient-text" id="statStorageUsed">0 B</div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size: 0.76rem; color: var(--text-muted);">Saved Images</div>
+                    <div class="stat-value" style="color: var(--accent-purple);" id="statImagesCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size: 0.76rem; color: var(--text-muted);">Video Clips</div>
+                    <div class="stat-value" style="color: var(--accent-gold);" id="statVideosCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size: 0.76rem; color: var(--text-muted);">Android APKs</div>
+                    <div class="stat-value" style="color: var(--accent-android);" id="statApksCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size: 0.76rem; color: var(--text-muted);">Files & Docs</div>
+                    <div class="stat-value" style="color: var(--accent-blue);" id="statDocsCount">0</div>
+                </div>
+            </div>
+
+            <!-- Upload Panel -->
+            <div class="upload-panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                    <div>
+                        <h3 style="font-size: 1rem; font-weight: 800;">
+                            <i class="fa-solid fa-cloud-arrow-up gradient-text"></i> Upload Files, APKs, Videos (Max 100 MB) or Notes
+                        </h3>
+                        <p style="font-size: 0.78rem; color: var(--text-secondary);">
+                            APK apps, HD videos, photos, PDF/ZIP upload karein (100 MB tak) aur public link banakar kisi ko bhi share karein
+                        </p>
+                    </div>
+                    <button class="btn-gradient" style="padding: 9px 16px; font-size: 0.82rem;" onclick="app.openNoteEditor()">
+                        <i class="fa-solid fa-pen-to-square"></i> + Write New Note
+                    </button>
+                </div>
+
+                <div class="drop-box" id="dropZone" onclick="document.getElementById('driveFileInput').click()">
+                    <i class="fa-solid fa-folder-open gradient-text" style="font-size: 2.3rem; margin-bottom: 8px;"></i>
+                    <div style="font-size: 0.95rem; font-weight: 700;">Click to Select APKs / Images / Videos / Files or Drag & Drop</div>
+                    <div style="font-size: 0.74rem; color: var(--text-secondary); margin-top: 4px;">
+                        Max file size: <strong style="color: var(--accent-gold);">100 MB</strong> • Supports .apk, .mp4, .jpg, .png, .pdf, .zip & more
+                    </div>
+                    <input type="file" id="driveFileInput" multiple accept="*/*,.apk,application/vnd.android.package-archive" style="display: none;" onchange="app.uploadSelectedFiles(this.files)">
+                </div>
+
+                <div class="progress-wrapper" id="uploadProgressWrapper">
+                    <div class="progress-fill" id="uploadProgressFill"></div>
+                </div>
+                <div id="uploadStatusMsg" style="font-size: 0.78rem; color: var(--accent-gold); font-weight: 700; margin-top: 8px;"></div>
+            </div>
+
+            <!-- Category Filter & Search -->
+            <div class="filter-toolbar">
+                <div class="cat-chips">
+                    <button class="cat-chip active" id="chip-all" onclick="app.setCategory('all')">All Files</button>
+                    <button class="cat-chip" id="chip-apk" onclick="app.setCategory('apk')"><i class="fa-brands fa-android"></i> APKs</button>
+                    <button class="cat-chip" id="chip-image" onclick="app.setCategory('image')"><i class="fa-solid fa-image"></i> Images</button>
+                    <button class="cat-chip" id="chip-video" onclick="app.setCategory('video')"><i class="fa-solid fa-video"></i> Video Clips</button>
+                    <button class="cat-chip" id="chip-doc" onclick="app.setCategory('doc')"><i class="fa-solid fa-file-lines"></i> Files & Docs</button>
+                    <button class="cat-chip" id="chip-note" onclick="app.setCategory('note')"><i class="fa-solid fa-note-sticky"></i> Notes</button>
+                </div>
+
+                <div style="position: relative; width: 100%; max-width: 300px;">
+                    <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.85rem;"></i>
+                    <input type="text" class="form-control" style="padding: 8px 14px 8px 38px; border-radius: 99px; font-size: 0.84rem;" placeholder="Search APKs, files, notes..." oninput="app.setSearch(this.value)">
+                </div>
+            </div>
+
+            <!-- Bulk Action Toolbar -->
+            <div class="bulk-toolbar" id="bulkToolbar">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 0.85rem; font-weight: 800; color: #fff;">
+                        <i class="fa-solid fa-check-double" style="color: var(--accent-purple);"></i>
+                        <span id="selectedCountText">0</span> Selected
+                    </span>
+                    <button class="btn-glass" style="padding: 5px 10px; font-size: 0.75rem;" onclick="app.selectAllVisible()">
+                        Select All
+                    </button>
+                    <button class="btn-glass" style="padding: 5px 10px; font-size: 0.75rem;" onclick="app.clearSelection()">
+                        Clear
+                    </button>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-gradient" style="padding: 7px 14px; font-size: 0.78rem;" onclick="app.downloadSelected()">
+                        <i class="fa-solid fa-download"></i> Download Selected
+                    </button>
+                    <button class="btn-glass" style="padding: 7px 14px; font-size: 0.78rem; color: var(--accent-red); border-color: rgba(239,68,68,0.4);" onclick="app.deleteSelected()">
+                        <i class="fa-solid fa-trash-can"></i> Delete Selected
+                    </button>
+                </div>
+            </div>
+
+            <!-- Files Grid -->
+            <div class="files-grid" id="filesGrid"></div>
+        </main>
+    </div>
+
+    <!-- SHARE LINK MODAL -->
+    <div class="modal" id="shareModal" onclick="if(event.target===this) app.closeModal('shareModal')">
+        <div class="modal-content" style="max-width: 500px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="font-size: 1.08rem; font-weight: 800;">
+                    <i class="fa-solid fa-share-nodes gradient-text"></i> Public Share Link
+                </h3>
+                <button class="btn-glass" style="padding: 6px 11px;" onclick="app.closeModal('shareModal')">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
+                Is link se koi bhi user <strong>bina login kiye</strong> is file/APK/video ko preview aur download kar sakta hai:
+            </p>
+            <div style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-glass); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;">
+                <div id="shareModalFileName" style="font-size: 0.86rem; font-weight: 800; color: #fff; margin-bottom: 6px;"></div>
+                <input type="text" id="shareLinkInput" class="form-control" readonly style="font-size: 0.78rem; color: var(--accent-green); font-family: monospace;" onclick="this.select()">
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn-gradient" style="flex: 1; padding: 10px;" onclick="app.copyShareLink()">
+                    <i class="fa-solid fa-copy"></i> Copy Link
+                </button>
+                <button type="button" class="btn-glass" style="padding: 10px 14px; color: #25d366; border-color: rgba(37,211,102,0.35);" onclick="app.shareOnWhatsApp()">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </button>
+                <button type="button" class="btn-glass" style="padding: 10px 14px; color: var(--accent-red);" id="revokeShareBtn">
+                    <i class="fa-solid fa-link-slash"></i> Disable Link
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEDIA / FILE PREVIEW MODAL -->
+    <div class="modal" id="previewModal" onclick="if(event.target===this) app.closePreview()">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px;">
+                <div style="min-width: 0;">
+                    <h3 id="previewFileName" style="font-size: 1rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Preview</h3>
+                    <div id="previewFileMeta" style="font-size: 0.74rem; color: var(--text-secondary);"></div>
+                </div>
+                <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                    <button class="btn-glass" style="padding: 8px 12px; font-size: 0.8rem; color: var(--accent-green);" id="previewShareBtn">
+                        <i class="fa-solid fa-share-nodes"></i> Share
+                    </button>
+                    <button class="btn-gradient" style="padding: 8px 14px; font-size: 0.8rem;" id="previewDownloadBtn">
+                        <i class="fa-solid fa-download"></i> Download
+                    </button>
+                    <button class="btn-glass" style="padding: 8px 12px; font-size: 0.8rem;" onclick="app.closePreview()">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="previewMediaBox" style="background: #060911; border-radius: 14px; padding: 14px; min-height: 240px; display: flex; align-items: center; justify-content: center; text-align: center;"></div>
+        </div>
+    </div>
+
+    <!-- NOTEPAD CREATE / EDIT MODAL -->
+    <div class="modal" id="noteModal" onclick="if(event.target===this) app.closeModal('noteModal')">
+        <div class="modal-content" style="max-width: 620px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h3 id="noteModalTitle" style="font-size: 1.1rem; font-weight: 800;">
+                    <i class="fa-solid fa-note-sticky gradient-text"></i> Write New Note
+                </h3>
+                <button class="btn-glass" style="padding: 6px 11px;" onclick="app.closeModal('noteModal')">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="event.preventDefault(); app.saveNote();">
+                <input type="hidden" id="editNoteId">
+                <div class="form-group">
+                    <label>Note Title *</label>
+                    <input type="text" id="noteTitleInp" class="form-control" placeholder="e.g. Important Passwords, App Links, Study Notes..." required>
+                </div>
+                <div class="form-group">
+                    <label>Write Your Text / Note *</label>
+                    <textarea id="noteContentInp" class="form-control" rows="10" style="resize: vertical; line-height: 1.55;" placeholder="Yahan apna text likhein..." required></textarea>
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                    <button type="button" class="btn-glass" style="padding: 10px 16px;" onclick="app.closeModal('noteModal')">Cancel</button>
+                    <button type="submit" class="btn-gradient" style="padding: 10px 20px;">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Note to Cloud
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FIREBASE CONFIG SETTINGS MODAL -->
+    <div class="modal" id="firebaseModal" onclick="if(event.target===this) app.closeModal('firebaseModal')">
+        <div class="modal-content" style="max-width: 550px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="font-size: 1.08rem; font-weight: 800;">
+                    <i class="fa-solid fa-fire gradient-text"></i> Firebase Servers & 1-Click Switch
+                </h3>
+                <button class="btn-glass" style="padding: 6px 11px;" onclick="app.closeModal('firebaseModal')">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- SAVED FIREBASE HISTORY -->
+            <div style="margin-bottom: 14px;">
+                <label style="display: block; font-size: 0.78rem; font-weight: 700; color: var(--accent-green); margin-bottom: 8px;">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Saved Firebase History (Click "Switch" to Connect)
+                </label>
+                <div id="firebaseHistoryList" style="display: flex; flex-direction: column; gap: 8px; max-height: 185px; overflow-y: auto;"></div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-glass); margin: 14px 0;">
+
+            <p style="font-size: 0.78rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">
+                <i class="fa-solid fa-plus-circle" style="color: var(--accent-purple);"></i> Add New Firebase Server
+            </p>
+
+            <div class="form-group">
+                <label style="color: var(--accent-gold);">⚡ Quick Paste (Firebase Console se copy kiya config paste karein)</label>
+                <textarea id="fbRawPaste" class="form-control" rows="2" style="font-size: 0.78rem; font-family: monospace;" placeholder='Paste: { apiKey: "...", authDomain: "...", databaseURL: "...", projectId: "..." }' oninput="app.parseFirebaseSnippet(this.value)"></textarea>
+            </div>
+
+            <form onsubmit="event.preventDefault(); app.saveFirebaseConfig();">
+                <div class="form-group">
+                    <label>Server Name (Optional — Pehchan ke liye)</label>
+                    <input type="text" id="fbServerName" class="form-control" placeholder="e.g. Personal Vault 2, Backup Server...">
+                </div>
+                <div class="form-group">
+                    <label>apiKey *</label>
+                    <input type="text" id="fbApiKey" class="form-control" placeholder="AIzaSy..." required>
+                </div>
+                <div class="form-group">
+                    <label>databaseURL * (Realtime Database URL)</label>
+                    <input type="url" id="fbDatabaseURL" class="form-control" placeholder="https://your-project-default-rtdb.firebaseio.com" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>projectId *</label>
+                        <input type="text" id="fbProjectId" class="form-control" placeholder="your-project-id" required>
+                    </div>
+                    <div class="form-group">
+                        <label>authDomain</label>
+                        <input type="text" id="fbAuthDomain" class="form-control" placeholder="your-project.firebaseapp.com">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>storageBucket (100 MB Uploads ke liye zaroori)</label>
+                        <input type="text" id="fbStorageBucket" class="form-control" placeholder="your-project.firebasestorage.app">
+                    </div>
+                    <div class="form-group">
+                        <label>messagingSenderId</label>
+                        <input type="text" id="fbSenderId" class="form-control" placeholder="1094207...">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>appId</label>
+                    <input type="text" id="fbAppId" class="form-control" placeholder="1:1094207...:web:...">
+                </div>
+
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+                    <button type="submit" class="btn-gradient" style="flex: 1; padding: 11px;">
+                        <i class="fa-solid fa-floppy-disk"></i> Save to History & Switch
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CHANGE PASSWORD MODAL -->
+    <div class="modal" id="passwordModal" onclick="if(event.target===this) app.closeModal('passwordModal')">
+        <div class="modal-content" style="max-width: 400px;">
+            <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 14px;">
+                <i class="fa-solid fa-key gradient-text"></i> Change Password
+            </h3>
+            <form onsubmit="event.preventDefault(); app.updatePassword();">
+                <div class="form-group">
+                    <label>Current Password *</label>
+                    <input type="password" id="currPassInp" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>New Password *</label>
+                    <input type="password" id="newPassInp" class="form-control" minlength="4" required>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="submit" class="btn-gradient" style="flex: 1; padding: 10px;">Save Password</button>
+                    <button type="button" class="btn-glass" style="padding: 10px 14px;" onclick="app.closeModal('passwordModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Firebase v10 Modular SDK (Realtime Database + Firebase Storage for 100MB Uploads) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+        import { getDatabase, ref, set, get, update, remove, onValue, off } 
+               from "https://www.gstatic.com/firebasejs/10.9.0/firebase-database.js";
+        import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL, deleteObject }
+               from "https://www.gstatic.com/firebasejs/10.9.0/firebase-storage.js";
+
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDeJeap763kAEYjjCXaTP4EEDfvmE29hEw",
+            authDomain: "saurabhadmin-fd6cb.firebaseapp.com",
+            databaseURL: "https://saurabhadmin-fd6cb-default-rtdb.firebaseio.com",
+            projectId: "saurabhadmin-fd6cb",
+            storageBucket: "saurabhadmin-fd6cb.firebasestorage.app",
+            messagingSenderId: "1094207249669",
+            appId: "1:1094207249669:web:66b4c2f55805c44be52b6c"
+        };
+
+        const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB Limit
+
+        let activeFirebaseConfig = DEFAULT_FIREBASE_CONFIG;
+        try {
+            const customCfg = localStorage.getItem('rudra_custom_firebase_config');
+            if (customCfg) {
+                const parsed = JSON.parse(customCfg);
+                if (parsed && parsed.apiKey && parsed.databaseURL) {
+                    activeFirebaseConfig = parsed;
+                }
+            }
+        } catch (e) {
+            console.warn('Invalid custom config, using default.');
         }
 
-        function copySingleLink(idx) {
-            navigator.clipboard.writeText(generatedImages[idx].link).then(() => {
-                showToast('📋 Image link copied!');
-            });
+        let fbApp, db, storage;
+        try {
+            fbApp = initializeApp(activeFirebaseConfig);
+            db = getDatabase(fbApp);
+            storage = getStorage(fbApp);
+        } catch (err) {
+            alert('Firebase Config Error: ' + err.message + '\nResetting to default Firebase.');
+            localStorage.removeItem('rudra_custom_firebase_config');
+            fbApp = initializeApp(DEFAULT_FIREBASE_CONFIG);
+            db = getDatabase(fbApp);
+            storage = getStorage(fbApp);
         }
 
-        function copyAllLinks() {
-            const all = generatedImages.map(i => i.link).join('\n');
-            navigator.clipboard.writeText(all).then(() => {
-                showToast(`📋 All ${generatedImages.length} links copied!`);
-            });
-        }
+        window.state = {
+            authMode: 'login',
+            currentUser: null,
+            files: {},
+            activeCategory: 'all',
+            searchQuery: '',
+            activeListener: null,
+            selectedIds: new Set(),
+            currentShareFileId: null
+        };
 
-        function previewImage(idx) {
-            const item = generatedImages[idx];
-            const win = window.open();
-            win.document.write(`
-                <body style="margin:0; background:#0b0f19; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; color:#fff; font-family:sans-serif;">
-                    <img src="${item.link}" style="max-width:92%; max-height:82vh; border-radius:12px;">
-                    <a href="${item.link}" download="${item.name}" style="margin-top:14px; background:#a855f7; color:#fff; padding:10px 20px; border-radius:10px; text-decoration:none; font-weight:700;">Download Image</a>
-                </body>
-            `);
-            win.document.close();
-        }
+        const app = {
+            async init() {
+                this.setupDragAndDrop();
 
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.innerText = msg;
-            t.style.display = 'block';
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2500);
-        }
+                // Check if opened via Public Share Link (?share=share_xxx)
+                const urlParams = new URLSearchParams(window.location.search);
+                const shareId = urlParams.get('share');
+                if (shareId) {
+                    await this.openPublicShareView(shareId);
+                    return;
+                }
+
+                const savedUser = localStorage.getItem('rudra_drive_username');
+                if (savedUser) {
+                    this.openDashboard(savedUser, false);
+                }
+            },
+
+            // ==================== PUBLIC SHARE LINK (NO LOGIN REQUIRED) ====================
+            async openPublicShareView(shareId) {
+                document.getElementById('authView').style.display = 'none';
+                document.getElementById('driveView').style.display = 'none';
+                document.getElementById('publicShareView').style.display = 'flex';
+
+                const container = document.getElementById('publicShareContent');
+                try {
+                    const snap = await get(ref(db, `publicShares/${shareId}`));
+                    if (!snap.exists()) {
+                        container.innerHTML = `
+                            <div style="padding: 25px;">
+                                <i class="fa-solid fa-link-slash" style="font-size: 3rem; color: var(--accent-red); margin-bottom: 12px;"></i>
+                                <h3 style="font-size: 1.1rem; font-weight: 800;">Link Expired or Not Found</h3>
+                                <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 6px;">
+                                    Yeh share link disable kar diya gaya hai ya file delete ho chuki hai.
+                                </p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    const file = snap.val();
+                    let previewBlock = '';
+
+                    if (file.category === 'image') {
+                        previewBlock = `<img src="${file.fileUrl}" style="max-width: 100%; max-height: 320px; border-radius: 12px; margin-bottom: 14px;">`;
+                    } else if (file.category === 'video') {
+                        previewBlock = `<video src="${file.fileUrl}" controls style="max-width: 100%; max-height: 320px; border-radius: 12px; margin-bottom: 14px;"></video>`;
+                    } else if (file.category === 'apk') {
+                        previewBlock = `
+                            <div style="width: 74px; height: 74px; border-radius: 20px; background: rgba(61, 220, 132, 0.14); border: 1px solid var(--accent-android); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;">
+                                <i class="fa-brands fa-android" style="font-size: 2.5rem; color: var(--accent-android);"></i>
+                            </div>
+                        `;
+                    } else if (file.category === 'note') {
+                        previewBlock = `
+                            <pre style="text-align: left; white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 0.86rem; background: rgba(255,255,255,0.04); padding: 14px; border-radius: 12px; max-height: 240px; overflow-y: auto; margin-bottom: 14px; color: #f8fafc;">${this.escapeHtml(file.noteText || '')}</pre>
+                        `;
+                    } else {
+                        previewBlock = `
+                            <div style="width: 74px; height: 74px; border-radius: 20px; background: rgba(56, 189, 248, 0.14); border: 1px solid var(--accent-blue); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;">
+                                <i class="fa-solid fa-file-arrow-down" style="font-size: 2.3rem; color: var(--accent-blue);"></i>
+                            </div>
+                        `;
+                    }
+
+                    container.innerHTML = `
+                        ${previewBlock}
+                        <h2 style="font-size: 1.08rem; font-weight: 800; word-break: break-word;">${this.escapeHtml(file.name)}</h2>
+                        <div style="font-size: 0.78rem; color: var(--text-secondary); margin: 6px 0 18px;">
+                            Size: <strong style="color: var(--accent-gold);">${this.formatBytes(file.sizeBytes)}</strong> • Shared by <strong>@${this.escapeHtml(file.owner || 'user')}</strong>
+                        </div>
+                        <button type="button" id="publicDownloadBtn" class="btn-gradient" style="width: 100%; padding: 13px; font-size: 0.95rem;">
+                            <i class="fa-solid fa-download"></i> Download File Now
+                        </button>
+                    `;
+
+                    document.getElementById('publicDownloadBtn').onclick = () => this.triggerDirectDownload(file);
+                } catch (err) {
+                    container.innerHTML = `<p style="color: var(--accent-red); font-size: 0.85rem;">Error loading file: ${err.message}</p>`;
+                }
+            },
+
+            exitPublicShare() {
+                window.history.replaceState({}, document.title, window.location.pathname);
+                document.getElementById('publicShareView').style.display = 'none';
+                const savedUser = localStorage.getItem('rudra_drive_username');
+                if (savedUser) {
+                    this.openDashboard(savedUser, false);
+                } else {
+                    document.getElementById('authView').style.display = 'flex';
+                }
+            },
+
+            async openShareModal(fileId) {
+                const item = state.files[fileId];
+                if (!item || !state.currentUser) return;
+
+                state.currentShareFileId = fileId;
+                let shareId = item.shareId;
+
+                if (!shareId) {
+                    shareId = 'share_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
+                    const publicPayload = {
+                        shareId: shareId,
+                        fileId: item.id,
+                        owner: state.currentUser,
+                        name: item.name,
+                        category: item.category,
+                        mimeType: item.mimeType || 'application/octet-stream',
+                        sizeBytes: item.sizeBytes || 0,
+                        fileUrl: item.fileUrl,
+                        noteText: item.noteText || '',
+                        sharedAt: Date.now()
+                    };
+
+                    try {
+                        await set(ref(db, `publicShares/${shareId}`), publicPayload);
+                        await update(ref(db, `cloudFiles/${state.currentUser}/${fileId}`), { shareId: shareId });
+                    } catch (err) {
+                        this.showToast('❌ Share link error: ' + err.message);
+                        return;
+                    }
+                }
+
+                const shareUrl = `${window.location.origin}${window.location.pathname}?share=${shareId}`;
+                document.getElementById('shareModalFileName').innerText = item.name;
+                document.getElementById('shareLinkInput').value = shareUrl;
+                document.getElementById('revokeShareBtn').onclick = () => this.revokeShareLink(fileId, shareId);
+
+                this.openModal('shareModal');
+            },
+
+            copyShareLink() {
+                const inp = document.getElementById('shareLinkInput');
+                inp.select();
+                navigator.clipboard.writeText(inp.value).then(() => {
+                    this.showToast('🔗 Share link copied! Koi bhi bina login download kar sakta hai.');
+                });
+            },
+
+            shareOnWhatsApp() {
+                const url = document.getElementById('shareLinkInput').value;
+                const name = document.getElementById('shareModalFileName').innerText;
+                const text = encodeURIComponent(`Download "${name}" from Rudra Cloud Drive:\n${url}`);
+                window.open(`https://wa.me/?text=${text}`, '_blank');
+            },
+
+            async revokeShareLink(fileId, shareId) {
+                if (!state.currentUser) return;
+                if (!confirm('Is file ka public share link disable karein?')) return;
+
+                try {
+                    await remove(ref(db, `publicShares/${shareId}`));
+                    await update(ref(db, `cloudFiles/${state.currentUser}/${fileId}`), { shareId: null });
+                    this.closeModal('shareModal');
+                    this.showToast('🔒 Public share link disabled!');
+                } catch (err) {
+                    this.showToast('❌ Error: ' + err.message);
+                }
+            },
+
+            // ==================== AUTHENTICATION ====================
+            setAuthMode(mode) {
+                state.authMode = mode;
+                document.getElementById('btnModeLogin').classList.toggle('active', mode === 'login');
+                document.getElementById('btnModeRegister').classList.toggle('active', mode === 'register');
+                document.getElementById('authSubmitBtn').innerHTML = mode === 'login'
+                    ? `<i class="fa-solid fa-right-to-bracket"></i> Login to Cloud Drive`
+                    : `<i class="fa-solid fa-user-plus"></i> Create Account & Login`;
+            },
+
+            cleanUsername(u) {
+                return u.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '');
+            },
+
+            async submitAuth() {
+                const rawUser = document.getElementById('authUser').value;
+                const password = document.getElementById('authPass').value.trim();
+                const username = this.cleanUsername(rawUser);
+
+                if (username.length < 3) {
+                    this.showToast('Username kam se kam 3 letters/numbers ka hona chahiye.');
+                    return;
+                }
+                if (password.length < 4) {
+                    this.showToast('Password kam se kam 4 characters ka rakhein.');
+                    return;
+                }
+
+                const btn = document.getElementById('authSubmitBtn');
+                btn.disabled = true;
+
+                try {
+                    const userRef = ref(db, `cloudUsers/${username}`);
+                    const snap = await get(userRef);
+
+                    if (state.authMode === 'register') {
+                        if (snap.exists()) {
+                            this.showToast('❌ Yeh username pehle se bana hua hai! Login karein.');
+                            btn.disabled = false;
+                            return;
+                        }
+                        await set(userRef, {
+                            username: username,
+                            password: password,
+                            createdAt: Date.now()
+                        });
+                        this.showToast('🎉 Account ban gaya! Logging in...');
+                        this.openDashboard(username, true);
+                    } else {
+                        if (!snap.exists()) {
+                            this.showToast('❌ Account nahi mila! Pehle "Create Account" par click karein.');
+                            btn.disabled = false;
+                            return;
+                        }
+                        const data = snap.val();
+                        if (data.password !== password) {
+                            this.showToast('❌ Galat Password!');
+                            btn.disabled = false;
+                            return;
+                        }
+                        this.openDashboard(username, true);
+                    }
+                } catch (err) {
+                    this.showToast('Error: ' + err.message);
+                } finally {
+                    btn.disabled = false;
+                }
+            },
+
+            openDashboard(username, notify = true) {
+                state.currentUser = username;
+                localStorage.setItem('rudra_drive_username', username);
+
+                document.getElementById('authView').style.display = 'none';
+                document.getElementById('publicShareView').style.display = 'none';
+                document.getElementById('driveView').style.display = 'block';
+                document.getElementById('loggedUsername').innerText = `@${username}`;
+                document.getElementById('authPass').value = '';
+
+                if (notify) this.showToast(`Welcome, @${username}!`);
+
+                if (state.activeListener) off(state.activeListener);
+
+                state.activeListener = ref(db, `cloudFiles/${username}`);
+                onValue(state.activeListener, (snapshot) => {
+                    state.files = snapshot.val() || {};
+                    this.updateStats();
+                    this.updateBulkToolbar();
+                    this.renderFiles();
+                });
+            },
+
+            logout() {
+                if (state.activeListener) off(state.activeListener);
+                state.currentUser = null;
+                state.files = {};
+                localStorage.removeItem('rudra_drive_username');
+                document.getElementById('driveView').style.display = 'none';
+                document.getElementById('authView').style.display = 'flex';
+                this.showToast('Logged out successfully.');
+            },
+
+            async updatePassword() {
+                const curr = document.getElementById('currPassInp').value.trim();
+                const next = document.getElementById('newPassInp').value.trim();
+                if (!state.currentUser || next.length < 4) return;
+
+                const userRef = ref(db, `cloudUsers/${state.currentUser}`);
+                const snap = await get(userRef);
+                if (!snap.exists() || snap.val().password !== curr) {
+                    this.showToast('❌ Current password galat hai!');
+                    return;
+                }
+
+                await update(userRef, { password: next });
+                document.getElementById('currPassInp').value = '';
+                document.getElementById('newPassInp').value = '';
+                this.closeModal('passwordModal');
+                this.showToast('✅ Password updated!');
+            },
+
+            // ==================== FILE UPLOAD (UP TO 100 MB + APK SUPPORT) ====================
+            setupDragAndDrop() {
+                const zone = document.getElementById('dropZone');
+                ['dragenter', 'dragover'].forEach(ev => {
+                    zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('dragover'); });
+                });
+                ['dragleave', 'drop'].forEach(ev => {
+                    zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('dragover'); });
+                });
+                zone.addEventListener('drop', e => {
+                    if (e.dataTransfer.files.length) this.uploadSelectedFiles(e.dataTransfer.files);
+                });
+            },
+
+            getFileCategory(mime, name) {
+                const ext = (name.split('.').pop() || '').toLowerCase();
+                if (ext === 'apk' || mime === 'application/vnd.android.package-archive') return 'apk';
+                if (mime.startsWith('image/') || ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'].includes(ext)) return 'image';
+                if (mime.startsWith('video/') || ['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(ext)) return 'video';
+                return 'doc';
+            },
+
+            formatBytes(bytes) {
+                if (!bytes || bytes <= 0) return '0 B';
+                const k = 1024;
+                const sizes = ['B', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            },
+
+            readBinaryAsDataUrl(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = e => resolve(e.target.result);
+                    reader.onerror = () => reject(new Error('File read error'));
+                    reader.readAsDataURL(file);
+                });
+            },
+
+            uploadToFirebaseStorage(file, storagePath, onProgress) {
+                return new Promise((resolve, reject) => {
+                    const fileRef = sRef(storage, storagePath);
+                    const uploadTask = uploadBytesResumable(fileRef, file);
+
+                    uploadTask.on(
+                        'state_changed',
+                        (snapshot) => {
+                            const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+                            if (onProgress) onProgress(pct);
+                        },
+                        (error) => reject(error),
+                        async () => {
+                            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                            resolve(downloadURL);
+                        }
+                    );
+                });
+            },
+
+            async uploadSelectedFiles(fileList) {
+                if (!state.currentUser) return;
+                const files = Array.from(fileList || []);
+                if (!files.length) return;
+
+                const statusEl = document.getElementById('uploadStatusMsg');
+                const progWrap = document.getElementById('uploadProgressWrapper');
+                const progFill = document.getElementById('uploadProgressFill');
+                let savedCount = 0;
+
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const category = this.getFileCategory(file.type || '', file.name);
+
+                    if (file.size > MAX_FILE_SIZE_BYTES) {
+                        this.showToast(`⚠️ "${file.name}" 100 MB se bada hai! Max 100 MB allowed.`);
+                        continue;
+                    }
+
+                    const fileId = 'file_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+                    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                    const storagePath = `rudra_drive/${state.currentUser}/${fileId}_${safeName}`;
+
+                    progWrap.style.display = 'block';
+                    progFill.style.width = '5%';
+                    statusEl.innerText = `⏳ Uploading (${i + 1}/${files.length}): ${file.name} (${this.formatBytes(file.size)})...`;
+
+                    try {
+                        let finalUrl = '';
+                        let usedStoragePath = null;
+
+                        try {
+                            // Primary: Upload up to 100 MB directly to Firebase Storage
+                            finalUrl = await this.uploadToFirebaseStorage(file, storagePath, (pct) => {
+                                progFill.style.width = pct + '%';
+                                statusEl.innerText = `⏳ Uploading (${i + 1}/${files.length}): ${file.name} — ${pct}%`;
+                            });
+                            usedStoragePath = storagePath;
+                        } catch (storageErr) {
+                            // Fallback for small files (< 7 MB) if Firebase Storage rules aren't enabled yet
+                            if (file.size <= 7 * 1024 * 1024) {
+                                statusEl.innerText = `⏳ Saving directly to Database (${file.name})...`;
+                                finalUrl = await this.readBinaryAsDataUrl(file);
+                                progFill.style.width = '100%';
+                            } else {
+                                throw new Error('100 MB upload ke liye Firebase Storage rules enable karein (' + storageErr.message + ')');
+                            }
+                        }
+
+                        const payload = {
+                            id: fileId,
+                            name: file.name,
+                            category: category,
+                            mimeType: file.type || (category === 'apk' ? 'application/vnd.android.package-archive' : 'application/octet-stream'),
+                            sizeBytes: file.size,
+                            fileUrl: finalUrl,
+                            storagePath: usedStoragePath,
+                            uploadedAt: Date.now()
+                        };
+
+                        await set(ref(db, `cloudFiles/${state.currentUser}/${fileId}`), payload);
+                        savedCount++;
+                    } catch (err) {
+                        this.showToast(`❌ Failed (${file.name}): ${err.message}`);
+                    }
+                }
+
+                progWrap.style.display = 'none';
+                progFill.style.width = '0%';
+                statusEl.innerText = '';
+                document.getElementById('driveFileInput').value = '';
+
+                if (savedCount > 0) {
+                    this.showToast(`✅ ${savedCount} file(s) uploaded to Cloud!`);
+                }
+            },
+
+            // ==================== STATS & RENDERING ====================
+            updateStats() {
+                const list = Object.values(state.files || {});
+                const totalBytes = list.reduce((s, f) => s + (Number(f.sizeBytes) || 0), 0);
+                const images = list.filter(f => f.category === 'image').length;
+                const videos = list.filter(f => f.category === 'video').length;
+                const apks = list.filter(f => f.category === 'apk').length;
+                const docs = list.filter(f => f.category === 'doc').length;
+
+                document.getElementById('statStorageUsed').innerText = this.formatBytes(totalBytes);
+                document.getElementById('statImagesCount').innerText = images;
+                document.getElementById('statVideosCount').innerText = videos;
+                document.getElementById('statApksCount').innerText = apks;
+                document.getElementById('statDocsCount').innerText = docs;
+            },
+
+            setCategory(cat) {
+                state.activeCategory = cat;
+                ['all', 'apk', 'image', 'video', 'doc', 'note'].forEach(c => {
+                    document.getElementById(`chip-${c}`).classList.toggle('active', c === cat);
+                });
+                this.renderFiles();
+            },
+
+            setSearch(val) {
+                state.searchQuery = val.toLowerCase().trim();
+                this.renderFiles();
+            },
+
+            renderFiles() {
+                const grid = document.getElementById('filesGrid');
+                let list = Object.values(state.files || {}).sort((a, b) => (b.uploadedAt || 0) - (a.uploadedAt || 0));
+
+                if (state.activeCategory !== 'all') {
+                    list = list.filter(f => f.category === state.activeCategory);
+                }
+                if (state.searchQuery) {
+                    list = list.filter(f => 
+                        (f.name || '').toLowerCase().includes(state.searchQuery) ||
+                        (f.noteText || '').toLowerCase().includes(state.searchQuery)
+                    );
+                }
+
+                if (list.length === 0) {
+                    grid.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 50px 20px; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); color: var(--text-muted);">
+                            <i class="fa-solid fa-box-open" style="font-size: 2.8rem; margin-bottom: 10px; opacity: 0.5;"></i>
+                            <p>Koi file nahi mili. Upar box se APKs, images, videos ya files upload karein!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = list.map(item => {
+                    let previewHtml = '';
+                    let badgeColor = 'var(--accent-blue)';
+                    let badgeLabel = 'FILE';
+
+                    if (item.category === 'image') {
+                        previewHtml = `<img src="${item.fileUrl}" alt="${this.escapeHtml(item.name)}" loading="lazy">`;
+                        badgeColor = 'var(--accent-purple)';
+                        badgeLabel = 'IMAGE';
+                    } else if (item.category === 'video') {
+                        previewHtml = `
+                            <video src="${item.fileUrl}" muted preload="metadata"></video>
+                            <div style="position: absolute; width: 42px; height: 42px; border-radius: 50%; background: rgba(168,85,247,0.88); display: flex; align-items: center; justify-content: center; color: #fff;">
+                                <i class="fa-solid fa-play"></i>
+                            </div>
+                        `;
+                        badgeColor = 'var(--accent-gold)';
+                        badgeLabel = 'VIDEO';
+                    } else if (item.category === 'apk') {
+                        previewHtml = `
+                            <div style="text-align: center;">
+                                <div style="width: 58px; height: 58px; border-radius: 16px; background: rgba(61, 220, 132, 0.14); border: 1px solid rgba(61, 220, 132, 0.4); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                    <i class="fa-brands fa-android" style="font-size: 2.2rem; color: var(--accent-android);"></i>
+                                </div>
+                                <div style="font-size: 0.72rem; font-weight: 800; color: var(--accent-android); margin-top: 8px;">ANDROID APP</div>
+                            </div>
+                        `;
+                        badgeColor = 'var(--accent-android)';
+                        badgeLabel = 'APK';
+                    } else if (item.category === 'note') {
+                        previewHtml = `<div class="note-thumb-preview">${this.escapeHtml(item.noteText || '')}</div>`;
+                        badgeColor = 'var(--accent-green)';
+                        badgeLabel = 'NOTE';
+                    } else {
+                        const ext = (item.name.split('.').pop() || 'DOC').toUpperCase();
+                        previewHtml = `
+                            <div style="text-align: center;">
+                                <i class="fa-solid fa-file-lines" style="font-size: 2.8rem; color: var(--accent-blue);"></i>
+                                <div style="font-size: 0.72rem; font-weight: 800; color: var(--text-secondary); margin-top: 6px;">.${this.escapeHtml(ext)}</div>
+                            </div>
+                        `;
+                        badgeLabel = ext;
+                    }
+
+                    const isSelected = state.selectedIds.has(item.id);
+                    const sharedBadge = item.shareId ? `<span class="badge-shared"><i class="fa-solid fa-link"></i> Shared</span>` : '';
+
+                    return `
+                        <div class="file-card ${isSelected ? 'selected' : ''}" id="card_${item.id}">
+                            <div class="file-thumb" onclick="app.openPreview('${item.id}')">
+                                <input type="checkbox" class="select-checkbox" 
+                                    ${isSelected ? 'checked' : ''} 
+                                    onclick="event.stopPropagation(); app.toggleSelect('${item.id}')">
+                                ${previewHtml}
+                                <span class="badge-type" style="color: ${badgeColor};">${badgeLabel}</span>
+                                ${sharedBadge}
+                                <span class="badge-size">${this.formatBytes(item.sizeBytes)}</span>
+                            </div>
+                            <div class="file-info">
+                                <div class="file-title" onclick="app.openPreview('${item.id}')" title="${this.escapeHtml(item.name)}">${this.escapeHtml(item.name)}</div>
+                                <div style="font-size: 0.7rem; color: var(--text-muted);">
+                                    ${new Date(item.uploadedAt).toLocaleString()}
+                                </div>
+                                <div style="display: flex; gap: 5px; margin-top: auto; padding-top: 6px;">
+                                    <button class="btn-gradient" style="flex: 1; padding: 7px 6px; font-size: 0.74rem; border-radius: 9px;" onclick="app.downloadFile('${item.id}')">
+                                        <i class="fa-solid fa-download"></i> Download
+                                    </button>
+                                    <button class="btn-glass" style="padding: 7px 9px; font-size: 0.75rem; border-radius: 9px; color: var(--accent-green);" title="Share Public Link" onclick="app.openShareModal('${item.id}')">
+                                        <i class="fa-solid fa-share-nodes"></i>
+                                    </button>
+                                    <button class="btn-glass" style="padding: 7px 9px; font-size: 0.75rem; border-radius: 9px; color: var(--accent-red);" title="Delete" onclick="app.deleteFile('${item.id}')">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            // ==================== PREVIEW & DOWNLOAD ====================
+            openPreview(fileId) {
+                const item = state.files[fileId];
+                if (!item) return;
+
+                document.getElementById('previewFileName').innerText = item.name;
+                document.getElementById('previewFileMeta').innerText = `${this.formatBytes(item.sizeBytes)} • Saved on ${new Date(item.uploadedAt).toLocaleString()}`;
+                document.getElementById('previewDownloadBtn').onclick = () => this.downloadFile(fileId);
+                document.getElementById('previewShareBtn').onclick = () => {
+                    this.closePreview();
+                    this.openShareModal(fileId);
+                };
+
+                const box = document.getElementById('previewMediaBox');
+                if (item.category === 'image') {
+                    box.innerHTML = `<img src="${item.fileUrl}" style="max-width: 100%; max-height: 68vh; border-radius: 10px;">`;
+                } else if (item.category === 'video') {
+                    box.innerHTML = `<video src="${item.fileUrl}" controls autoplay style="max-width: 100%; max-height: 68vh; border-radius: 10px;"></video>`;
+                } else if (item.category === 'apk') {
+                    box.innerHTML = `
+                        <div style="padding: 30px;">
+                            <i class="fa-brands fa-android" style="font-size: 4rem; color: var(--accent-android); margin-bottom: 12px;"></i>
+                            <div style="font-size: 1rem; font-weight: 800;">${this.escapeHtml(item.name)}</div>
+                            <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 8px;">
+                                Android Application Package (${this.formatBytes(item.sizeBytes)}).<br>
+                                Download karne ke liye upar <strong>Download</strong> dabayein ya <strong>Share</strong> se link bhejein.
+                            </p>
+                        </div>
+                    `;
+                } else if (item.mimeType === 'application/pdf') {
+                    box.innerHTML = `<iframe src="${item.fileUrl}" style="width: 100%; height: 65vh; border: none; border-radius: 8px;"></iframe>`;
+                } else if (item.category === 'note') {
+                    box.innerHTML = `
+                        <div style="width: 100%; text-align: left;">
+                            <div style="display: flex; gap: 8px; margin-bottom: 12px; justify-content: flex-end;">
+                                <button class="btn-glass" style="padding: 6px 12px; font-size: 0.78rem;" onclick="app.copyNoteText('${item.id}')">
+                                    <i class="fa-solid fa-copy"></i> Copy Text
+                                </button>
+                                <button class="btn-gradient" style="padding: 6px 12px; font-size: 0.78rem;" onclick="app.closePreview(); app.openNoteEditor('${item.id}')">
+                                    <i class="fa-solid fa-pen"></i> Edit Note
+                                </button>
+                            </div>
+                            <pre style="white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 0.92rem; line-height: 1.6; color: #f8fafc; background: rgba(255,255,255,0.03); padding: 14px; border-radius: 10px; max-height: 55vh; overflow-y: auto;">${this.escapeHtml(item.noteText || '')}</pre>
+                        </div>
+                    `;
+                } else if (item.mimeType && item.mimeType.startsWith('audio/')) {
+                    box.innerHTML = `<audio src="${item.fileUrl}" controls autoplay style="width: 100%;"></audio>`;
+                } else {
+                    box.innerHTML = `
+                        <div style="padding: 30px;">
+                            <i class="fa-solid fa-file-zipper gradient-text" style="font-size: 3.5rem; margin-bottom: 12px;"></i>
+                            <div style="font-size: 0.95rem; font-weight: 700;">${this.escapeHtml(item.name)}</div>
+                            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px;">Is file ko apne device mein save karne ke liye upar <strong>Download</strong> button dabayein.</p>
+                        </div>
+                    `;
+                }
+
+                this.openModal('previewModal');
+            },
+
+            closePreview() {
+                document.getElementById('previewMediaBox').innerHTML = '';
+                this.closeModal('previewModal');
+            },
+
+            downloadFile(fileId) {
+                const item = state.files[fileId];
+                if (!item) return;
+                this.triggerDirectDownload(item);
+            },
+
+            async triggerDirectDownload(item) {
+                this.showToast(`⬇️ Downloading "${item.name}"...`);
+
+                // Data URLs can be downloaded directly
+                if (item.fileUrl.startsWith('data:')) {
+                    const a = document.createElement('a');
+                    a.href = item.fileUrl;
+                    a.download = item.name || 'file_download';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    return;
+                }
+
+                // Force direct download for Firebase Storage URLs
+                try {
+                    const response = await fetch(item.fileUrl);
+                    const blob = await response.blob();
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = item.name || 'file_download';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+                } catch (e) {
+                    const a = document.createElement('a');
+                    a.href = item.fileUrl;
+                    a.download = item.name || 'file_download';
+                    a.target = '_blank';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                }
+            },
+
+            async deleteFile(fileId) {
+                const item = state.files[fileId];
+                if (!item || !state.currentUser) return;
+
+                if (confirm(`Delete "${item.name}" permanently from Cloud?`)) {
+                    try {
+                        if (item.storagePath) {
+                            await deleteObject(sRef(storage, item.storagePath)).catch(() => {});
+                        }
+                        if (item.shareId) {
+                            await remove(ref(db, `publicShares/${item.shareId}`)).catch(() => {});
+                        }
+                        await remove(ref(db, `cloudFiles/${state.currentUser}/${fileId}`));
+                        state.selectedIds.delete(fileId);
+                        this.updateBulkToolbar();
+                        this.showToast('🗑️ File deleted!');
+                    } catch (err) {
+                        this.showToast('❌ Error: ' + err.message);
+                    }
+                }
+            },
+
+            // ==================== MULTI-SELECT BULK ACTIONS ====================
+            toggleSelect(fileId) {
+                if (state.selectedIds.has(fileId)) {
+                    state.selectedIds.delete(fileId);
+                } else {
+                    state.selectedIds.add(fileId);
+                }
+                this.updateBulkToolbar();
+                this.renderFiles();
+            },
+
+            selectAllVisible() {
+                let list = Object.values(state.files || {});
+                if (state.activeCategory !== 'all') {
+                    list = list.filter(f => f.category === state.activeCategory);
+                }
+                if (state.searchQuery) {
+                    list = list.filter(f => 
+                        (f.name || '').toLowerCase().includes(state.searchQuery) ||
+                        (f.noteText || '').toLowerCase().includes(state.searchQuery)
+                    );
+                }
+                list.forEach(item => state.selectedIds.add(item.id));
+                this.updateBulkToolbar();
+                this.renderFiles();
+            },
+
+            clearSelection() {
+                state.selectedIds.clear();
+                this.updateBulkToolbar();
+                this.renderFiles();
+            },
+
+            updateBulkToolbar() {
+                for (const id of state.selectedIds) {
+                    if (!state.files[id]) state.selectedIds.delete(id);
+                }
+                const count = state.selectedIds.size;
+                const bar = document.getElementById('bulkToolbar');
+                if (bar) {
+                    document.getElementById('selectedCountText').innerText = count;
+                    bar.classList.toggle('active', count > 0);
+                }
+            },
+
+            async downloadSelected() {
+                const ids = Array.from(state.selectedIds);
+                if (!ids.length) return;
+                this.showToast(`⬇️ ${ids.length} files download ho rahi hain...`);
+
+                for (let i = 0; i < ids.length; i++) {
+                    const item = state.files[ids[i]];
+                    if (item) {
+                        await this.triggerDirectDownload(item);
+                        await new Promise(r => setTimeout(r, 400));
+                    }
+                }
+            },
+
+            async deleteSelected() {
+                const ids = Array.from(state.selectedIds);
+                if (!ids.length || !state.currentUser) return;
+
+                if (confirm(`Kya aap selected ${ids.length} files ko permanently delete karna chahte hain?`)) {
+                    const updates = {};
+                    for (const id of ids) {
+                        const item = state.files[id];
+                        if (item && item.storagePath) {
+                            await deleteObject(sRef(storage, item.storagePath)).catch(() => {});
+                        }
+                        if (item && item.shareId) {
+                            updates[`publicShares/${item.shareId}`] = null;
+                        }
+                        updates[`cloudFiles/${state.currentUser}/${id}`] = null;
+                    }
+                    await update(ref(db), updates);
+                    state.selectedIds.clear();
+                    this.updateBulkToolbar();
+                    this.showToast(`🗑️ ${ids.length} files deleted!`);
+                }
+            },
+
+            escapeHtml(str) {
+                return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            },
+
+            // ==================== NOTEPAD ====================
+            openNoteEditor(fileId = null) {
+                if (fileId && state.files[fileId]) {
+                    const item = state.files[fileId];
+                    document.getElementById('noteModalTitle').innerHTML = `<i class="fa-solid fa-pen gradient-text"></i> Edit Note`;
+                    document.getElementById('editNoteId').value = fileId;
+                    document.getElementById('noteTitleInp').value = item.name.replace(/\.txt$/i, '');
+                    document.getElementById('noteContentInp').value = item.noteText || '';
+                } else {
+                    document.getElementById('noteModalTitle').innerHTML = `<i class="fa-solid fa-note-sticky gradient-text"></i> Write New Note`;
+                    document.getElementById('editNoteId').value = '';
+                    document.getElementById('noteTitleInp').value = '';
+                    document.getElementById('noteContentInp').value = '';
+                }
+                this.openModal('noteModal');
+            },
+
+            async saveNote() {
+                if (!state.currentUser) return;
+                const editId = document.getElementById('editNoteId').value;
+                const rawTitle = document.getElementById('noteTitleInp').value.trim();
+                const content = document.getElementById('noteContentInp').value;
+
+                if (!rawTitle || !content.trim()) return;
+
+                const fileName = rawTitle.endsWith('.txt') ? rawTitle : `${rawTitle}.txt`;
+                const textDataUrl = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
+                const fileId = editId || ('note_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6));
+                const existingShareId = editId && state.files[editId] ? state.files[editId].shareId : null;
+
+                const payload = {
+                    id: fileId,
+                    name: fileName,
+                    category: 'note',
+                    mimeType: 'text/plain',
+                    noteText: content,
+                    sizeBytes: new Blob([content]).size,
+                    fileUrl: textDataUrl,
+                    shareId: existingShareId || null,
+                    uploadedAt: Date.now()
+                };
+
+                try {
+                    await set(ref(db, `cloudFiles/${state.currentUser}/${fileId}`), payload);
+                    if (existingShareId) {
+                        await update(ref(db, `publicShares/${existingShareId}`), {
+                            name: fileName,
+                            noteText: content,
+                            fileUrl: textDataUrl,
+                            sizeBytes: payload.sizeBytes
+                        });
+                    }
+                    this.closeModal('noteModal');
+                    this.showToast(editId ? '✅ Note updated!' : '📝 Note saved to Cloud!');
+                } catch (err) {
+                    this.showToast('❌ Error saving note: ' + err.message);
+                }
+            },
+
+            copyNoteText(fileId) {
+                const item = state.files[fileId];
+                if (!item || !item.noteText) return;
+                navigator.clipboard.writeText(item.noteText).then(() => {
+                    this.showToast('📋 Note text copied!');
+                });
+            },
+
+            // ==================== FIREBASE SERVER SWITCHER ====================
+            getSavedFirebaseHistory() {
+                let history = [];
+                try {
+                    const raw = localStorage.getItem('rudra_firebase_history');
+                    if (raw) history = JSON.parse(raw);
+                } catch (e) {}
+
+                if (!history.some(item => item.projectId === DEFAULT_FIREBASE_CONFIG.projectId)) {
+                    history.unshift({
+                        serverName: 'Default Server (Saurabh Admin)',
+                        ...DEFAULT_FIREBASE_CONFIG,
+                        lastUsed: Date.now()
+                    });
+                    localStorage.setItem('rudra_firebase_history', JSON.stringify(history));
+                }
+
+                if (activeFirebaseConfig && activeFirebaseConfig.projectId) {
+                    if (!history.some(item => item.projectId === activeFirebaseConfig.projectId)) {
+                        history.push({
+                            serverName: activeFirebaseConfig.serverName || activeFirebaseConfig.projectId,
+                            ...activeFirebaseConfig,
+                            lastUsed: Date.now()
+                        });
+                        localStorage.setItem('rudra_firebase_history', JSON.stringify(history));
+                    }
+                }
+                return history;
+            },
+
+            renderFirebaseHistory() {
+                const container = document.getElementById('firebaseHistoryList');
+                if (!container) return;
+                const history = this.getSavedFirebaseHistory();
+
+                container.innerHTML = history.map((item, idx) => {
+                    const isActive = item.projectId === activeFirebaseConfig.projectId && item.databaseURL === activeFirebaseConfig.databaseURL;
+                    const isDefault = item.projectId === DEFAULT_FIREBASE_CONFIG.projectId;
+                    const title = this.escapeHtml(item.serverName || item.projectId);
+
+                    return `
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: ${isActive ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255,255,255,0.04)'}; border: 1px solid ${isActive ? 'var(--accent-green)' : 'var(--border-glass)'};">
+                            <div style="min-width: 0; flex: 1;">
+                                <div style="font-size: 0.84rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    ${isActive ? '🟢' : '⚪'} ${title}
+                                </div>
+                                <div style="font-size: 0.7rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    ID: ${this.escapeHtml(item.projectId)}
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                                ${isActive 
+                                    ? `<span style="font-size: 0.72rem; font-weight: 800; color: var(--accent-green); padding: 5px 10px; background: rgba(16,185,129,0.15); border-radius: 8px;">Connected</span>`
+                                    : `<button type="button" class="btn-gradient" style="padding: 6px 12px; font-size: 0.74rem; border-radius: 8px;" onclick="app.switchFirebaseServer(${idx})">
+                                        <i class="fa-solid fa-bolt"></i> Switch
+                                       </button>`
+                                }
+                                ${!isDefault ? `
+                                    <button type="button" class="btn-glass" style="padding: 6px 9px; font-size: 0.74rem; border-radius: 8px; color: var(--accent-red);" title="Remove" onclick="app.deleteFirebaseFromHistory(${idx})">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            switchFirebaseServer(index) {
+                const history = this.getSavedFirebaseHistory();
+                const target = history[index];
+                if (!target) return;
+
+                target.lastUsed = Date.now();
+                localStorage.setItem('rudra_firebase_history', JSON.stringify(history));
+                localStorage.setItem('rudra_custom_firebase_config', JSON.stringify(target));
+                localStorage.removeItem('rudra_drive_username');
+
+                this.showToast(`⚡ Switching to "${target.serverName || target.projectId}"...`);
+                setTimeout(() => location.reload(), 700);
+            },
+
+            deleteFirebaseFromHistory(index) {
+                const history = this.getSavedFirebaseHistory();
+                const target = history[index];
+                if (!target) return;
+
+                if (confirm(`"${target.serverName || target.projectId}" ko saved history se hatayein?`)) {
+                    const wasActive = target.projectId === activeFirebaseConfig.projectId;
+                    history.splice(index, 1);
+                    localStorage.setItem('rudra_firebase_history', JSON.stringify(history));
+
+                    if (wasActive) {
+                        localStorage.removeItem('rudra_custom_firebase_config');
+                        localStorage.removeItem('rudra_drive_username');
+                        location.reload();
+                    } else {
+                        this.renderFirebaseHistory();
+                        this.showToast('🗑️ Server removed from history.');
+                    }
+                }
+            },
+
+            openFirebaseModal() {
+                this.renderFirebaseHistory();
+                document.getElementById('fbRawPaste').value = '';
+                document.getElementById('fbServerName').value = '';
+                document.getElementById('fbApiKey').value = '';
+                document.getElementById('fbDatabaseURL').value = '';
+                document.getElementById('fbProjectId').value = '';
+                document.getElementById('fbAuthDomain').value = '';
+                document.getElementById('fbStorageBucket').value = '';
+                document.getElementById('fbSenderId').value = '';
+                document.getElementById('fbAppId').value = '';
+                this.openModal('firebaseModal');
+            },
+
+            parseFirebaseSnippet(rawText) {
+                const keys = ['apiKey', 'authDomain', 'databaseURL', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+                const fieldMap = {
+                    apiKey: 'fbApiKey',
+                    authDomain: 'fbAuthDomain',
+                    databaseURL: 'fbDatabaseURL',
+                    projectId: 'fbProjectId',
+                    storageBucket: 'fbStorageBucket',
+                    messagingSenderId: 'fbSenderId',
+                    appId: 'fbAppId'
+                };
+                keys.forEach(k => {
+                    const regex = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
+                    const match = rawText.match(regex);
+                    if (match && match[1]) {
+                        document.getElementById(fieldMap[k]).value = match[1].trim();
+                    }
+                });
+                const projId = document.getElementById('fbProjectId').value;
+                if (projId && !document.getElementById('fbServerName').value) {
+                    document.getElementById('fbServerName').value = projId;
+                }
+            },
+
+            saveFirebaseConfig() {
+                const projectId = document.getElementById('fbProjectId').value.trim();
+                const serverName = document.getElementById('fbServerName').value.trim() || projectId;
+
+                const newConfig = {
+                    serverName: serverName,
+                    apiKey: document.getElementById('fbApiKey').value.trim(),
+                    databaseURL: document.getElementById('fbDatabaseURL').value.trim(),
+                    projectId: projectId,
+                    authDomain: document.getElementById('fbAuthDomain').value.trim(),
+                    storageBucket: document.getElementById('fbStorageBucket').value.trim() || `${projectId}.firebasestorage.app`,
+                    messagingSenderId: document.getElementById('fbSenderId').value.trim(),
+                    appId: document.getElementById('fbAppId').value.trim(),
+                    lastUsed: Date.now()
+                };
+
+                if (!newConfig.apiKey || !newConfig.databaseURL || !newConfig.projectId) {
+                    this.showToast('❌ apiKey, databaseURL aur projectId zaroori hain!');
+                    return;
+                }
+
+                const history = this.getSavedFirebaseHistory();
+                const existingIdx = history.findIndex(item => item.projectId === newConfig.projectId);
+                if (existingIdx !== -1) {
+                    history[existingIdx] = newConfig;
+                } else {
+                    history.push(newConfig);
+                }
+
+                localStorage.setItem('rudra_firebase_history', JSON.stringify(history));
+                localStorage.setItem('rudra_custom_firebase_config', JSON.stringify(newConfig));
+                localStorage.removeItem('rudra_drive_username');
+
+                this.showToast(`✅ "${serverName}" Saved & Connecting...`);
+                setTimeout(() => location.reload(), 800);
+            },
+
+            openModal(id) {
+                document.getElementById(id).classList.add('active');
+            },
+
+            closeModal(id) {
+                document.getElementById(id).classList.remove('active');
+            },
+
+            showToast(msg) {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.innerHTML = `<i class="fa-solid fa-circle-check" style="color: var(--accent-green);"></i> <span>${msg}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(10px)';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3200);
+            }
+        };
+
+        window.app = app;
+        window.addEventListener('DOMContentLoaded', () => app.init());
     </script>
 </body>
-</html>
+                    </html>
