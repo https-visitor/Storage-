@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RUDRA CLOUD DRIVE — Personal Files, APKs, Images & Videos Vault</title>
+    <title>RUDRA CLOUD DRIVE — Multi-Vault Cloud Storage</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +25,6 @@
             --accent-purple: #a855f7;
             --accent-gold: #f59e0b;
             --accent-green: #10b981;
-            --accent-android: #3ddc84;
             --accent-red: #ef4444;
             --accent-blue: #38bdf8;
             --shadow-glow: 0 8px 32px 0 rgba(168, 85, 247, 0.18);
@@ -76,14 +75,13 @@
             gap: 8px;
             box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
         }
-        .btn-gradient:hover {
+        .btn-gradient:hover:not(:disabled) {
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(168, 85, 247, 0.45);
         }
         .btn-gradient:disabled {
             opacity: 0.6;
             cursor: not-allowed;
-            transform: none;
         }
 
         .btn-glass {
@@ -104,8 +102,50 @@
             border-color: rgba(255, 255, 255, 0.2);
         }
 
-        /* Auth & Public Share Screen */
-        #authView, #publicShareView {
+        /* Public Share View (Clean Minimal UI) */
+        #publicShareView {
+            min-height: 100vh;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .share-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 36px 28px;
+            width: 100%;
+            max-width: 430px;
+            text-align: center;
+            box-shadow: var(--shadow-glow);
+        }
+        .share-apk-icon {
+            width: 104px;
+            height: 104px;
+            border-radius: 22px;
+            object-fit: cover;
+            margin: 0 auto 18px;
+            border: 2px solid rgba(168, 85, 247, 0.45);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            display: block;
+        }
+        .share-generic-icon {
+            width: 86px;
+            height: 86px;
+            border-radius: 22px;
+            background: rgba(168, 85, 247, 0.14);
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            font-size: 2.4rem;
+        }
+
+        /* Auth Screen */
+        #authView {
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -119,7 +159,7 @@
             border-radius: var(--radius-lg);
             padding: 32px 24px;
             width: 100%;
-            max-width: 440px;
+            max-width: 420px;
             box-shadow: var(--shadow-glow);
         }
         .auth-switch {
@@ -170,6 +210,10 @@
             border-color: var(--accent-purple);
             background: rgba(255, 255, 255, 0.07);
         }
+        select.form-control option {
+            background: #0f172a;
+            color: #fff;
+        }
 
         /* Header */
         header {
@@ -197,6 +241,20 @@
             padding: 0 20px 60px;
         }
 
+        /* Active Vault Banner */
+        .vault-banner {
+            background: linear-gradient(90deg, rgba(168,85,247,0.14), rgba(245,158,11,0.10));
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            border-radius: var(--radius-md);
+            padding: 10px 16px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
         /* Stats Cards */
         .stats-grid {
             display: grid;
@@ -205,7 +263,7 @@
             margin-bottom: 22px;
         }
         @media(min-width: 768px) {
-            .stats-grid { grid-template-columns: repeat(5, 1fr); }
+            .stats-grid { grid-template-columns: repeat(4, 1fr); }
         }
         .stat-card {
             background: var(--bg-card);
@@ -214,7 +272,7 @@
             border-radius: var(--radius-md);
         }
         .stat-value {
-            font-size: 1.4rem;
+            font-size: 1.45rem;
             font-weight: 800;
             margin-top: 6px;
         }
@@ -239,23 +297,6 @@
         .drop-box:hover, .drop-box.dragover {
             border-color: var(--accent-gold);
             background: rgba(168, 85, 247, 0.12);
-        }
-
-        /* Upload Progress Bar */
-        .progress-wrapper {
-            display: none;
-            margin-top: 12px;
-            background: rgba(255, 255, 255, 0.06);
-            border-radius: 99px;
-            height: 10px;
-            overflow: hidden;
-            border: 1px solid var(--border-glass);
-        }
-        .progress-fill {
-            height: 100%;
-            width: 0%;
-            background: var(--primary-gradient);
-            transition: width 0.2s ease;
         }
 
         /* Filter Bar */
@@ -349,17 +390,6 @@
             padding: 3px 9px;
             border-radius: 99px;
             text-transform: uppercase;
-        }
-        .badge-shared {
-            position: absolute;
-            bottom: 8px;
-            left: 8px;
-            background: rgba(16, 185, 129, 0.9);
-            color: #fff;
-            font-size: 0.64rem;
-            font-weight: 800;
-            padding: 2px 8px;
-            border-radius: 99px;
         }
         .badge-size {
             position: absolute;
@@ -501,42 +531,46 @@
             white-space: pre-wrap;
             word-break: break-word;
         }
+
+        /* Progress Bar */
+        .progress-wrap {
+            width: 100%;
+            height: 7px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 8px;
+            display: none;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--primary-gradient);
+            transition: width 0.2s ease;
+        }
     </style>
 </head>
 <body>
 
-    <!-- PUBLIC SHARE VIEW (NO LOGIN REQUIRED) -->
-    <div id="publicShareView" style="display: none;">
-        <div class="auth-box" style="max-width: 560px; text-align: center;">
-            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px;">
-                <i class="fa-solid fa-bolt gradient-text" style="font-size: 1.3rem;"></i>
-                <span style="font-size: 1.1rem; font-weight: 800;">RUDRA <span class="gradient-text">CLOUD SHARE</span></span>
-            </div>
-
-            <div id="publicShareContent">
-                <div style="padding: 30px; color: var(--text-secondary);">
-                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; color: var(--accent-purple);"></i>
-                    <p style="margin-top: 10px; font-size: 0.85rem;">Loading shared file...</p>
-                </div>
-            </div>
-
-            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-glass);">
-                <button type="button" class="btn-glass" style="padding: 8px 16px; font-size: 0.8rem;" onclick="app.exitPublicShare()">
-                    <i class="fa-solid fa-arrow-left"></i> Open Rudra Cloud Drive Login
-                </button>
+    <!-- PUBLIC SHARE DOWNLOAD VIEW (CLEAN, NO LOGIN REQUIRED) -->
+    <div id="publicShareView">
+        <div class="share-card" id="publicShareContent">
+            <div style="padding: 30px 0;">
+                <i class="fa-solid fa-circle-notch fa-spin gradient-text" style="font-size: 2.4rem;"></i>
+                <p style="margin-top: 12px; color: var(--text-secondary); font-size: 0.9rem;">Loading file details...</p>
             </div>
         </div>
     </div>
 
     <!-- LOGIN / REGISTER SCREEN -->
-    <div id="authView">
+    <div id="authView" style="display: none;">
         <div class="auth-box">
             <div style="text-align: center; margin-bottom: 20px;">
                 <div style="width: 58px; height: 58px; border-radius: 50%; background: rgba(168,85,247,0.15); border: 1px solid var(--accent-purple); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 1.5rem;">
                     <i class="fa-solid fa-cloud-arrow-up gradient-text"></i>
                 </div>
                 <h1 style="font-size: 1.45rem; font-weight: 800;">RUDRA <span class="gradient-text">CLOUD DRIVE</span></h1>
-                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Save APKs, Images, Videos & Files (Up to 100 MB) • Public Share Links</p>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Central Login • Multi-Firebase Personal Storage Vaults</p>
             </div>
 
             <div class="auth-switch">
@@ -558,11 +592,9 @@
                 </button>
             </form>
 
-            <div style="margin-top: 16px; text-align: center; font-size: 0.74rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 10px; align-items: center;">
-                <div><i class="fa-solid fa-circle-check" style="color: var(--accent-green);"></i> 100 MB Uploads • APK Support • Direct Share Links</div>
-                <button type="button" class="btn-glass" style="padding: 7px 14px; font-size: 0.76rem; color: var(--accent-gold); border-color: rgba(245, 158, 11, 0.35);" onclick="app.openFirebaseModal()">
-                    <i class="fa-solid fa-database"></i> Firebase Config / Change Server
-                </button>
+            <div style="margin-top: 16px; text-align: center; font-size: 0.74rem; color: var(--text-muted);">
+                <div><i class="fa-solid fa-shield-halved" style="color: var(--accent-green);"></i> Login & Settings synced on Master Cloud</div>
+                <div style="margin-top: 4px;"><i class="fa-solid fa-database" style="color: var(--accent-gold);"></i> Add Your Personal Firebase inside to Store Files (Up to 100 MB)</div>
             </div>
         </div>
     </div>
@@ -582,8 +614,8 @@
                 </div>
 
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <button class="btn-glass" style="padding: 8px 12px; font-size: 0.8rem; color: var(--accent-gold);" onclick="app.openFirebaseModal()">
-                        <i class="fa-solid fa-database"></i> Firebase
+                    <button class="btn-glass" style="padding: 8px 12px; font-size: 0.8rem; color: var(--accent-gold); border-color: rgba(245,158,11,0.4);" onclick="app.openFirebaseModal()">
+                        <i class="fa-solid fa-database"></i> My Storage Vaults (<span id="vaultCountBadge">0</span>)
                     </button>
                     <button class="btn-glass" style="padding: 8px 12px; font-size: 0.8rem;" onclick="app.openModal('passwordModal')">
                         <i class="fa-solid fa-key"></i> Password
@@ -596,10 +628,28 @@
         </header>
 
         <main class="main-container">
+            <!-- Active Storage Vault Banner -->
+            <div class="vault-banner">
+                <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                    <div id="vaultStatusIcon" style="width: 34px; height: 34px; border-radius: 10px; background: rgba(245,158,11,0.18); color: var(--accent-gold); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i class="fa-solid fa-server"></i>
+                    </div>
+                    <div style="min-width: 0;">
+                        <div style="font-size: 0.72rem; color: var(--text-secondary); font-weight: 700;">ACTIVE PERSONAL STORAGE FIREBASE</div>
+                        <div style="font-size: 0.9rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="activeVaultName">
+                            ⚠️ No Storage Firebase Connected (Add Your Firebase)
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-gradient" style="padding: 7px 14px; font-size: 0.78rem;" onclick="app.openFirebaseModal()">
+                    <i class="fa-solid fa-plus"></i> Add / Switch Firebase
+                </button>
+            </div>
+
             <!-- Stats Cards -->
             <div class="stats-grid">
                 <div class="stat-card">
-                    <div style="font-size: 0.76rem; color: var(--text-muted);">Cloud Storage Used</div>
+                    <div style="font-size: 0.76rem; color: var(--text-muted);">Current Vault Used</div>
                     <div class="stat-value gradient-text" id="statStorageUsed">0 B</div>
                 </div>
                 <div class="stat-card">
@@ -611,11 +661,7 @@
                     <div class="stat-value" style="color: var(--accent-gold);" id="statVideosCount">0</div>
                 </div>
                 <div class="stat-card">
-                    <div style="font-size: 0.76rem; color: var(--text-muted);">Android APKs</div>
-                    <div class="stat-value" style="color: var(--accent-android);" id="statApksCount">0</div>
-                </div>
-                <div class="stat-card">
-                    <div style="font-size: 0.76rem; color: var(--text-muted);">Files & Docs</div>
+                    <div style="font-size: 0.76rem; color: var(--text-muted);">APKs, Files & Docs</div>
                     <div class="stat-value" style="color: var(--accent-blue);" id="statDocsCount">0</div>
                 </div>
             </div>
@@ -625,30 +671,36 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                     <div>
                         <h3 style="font-size: 1rem; font-weight: 800;">
-                            <i class="fa-solid fa-cloud-arrow-up gradient-text"></i> Upload Files, APKs, Videos (Max 100 MB) or Notes
+                            <i class="fa-solid fa-cloud-arrow-up gradient-text"></i> Upload Files, APKs or Write Notes
                         </h3>
                         <p style="font-size: 0.78rem; color: var(--text-secondary);">
-                            APK apps, HD videos, photos, PDF/ZIP upload karein (100 MB tak) aur public link banakar kisi ko bhi share karein
+                            Max <strong>100 MB</strong> per file • APK ke saath App Image lagane ka option milega
                         </p>
                     </div>
-                    <button class="btn-gradient" style="padding: 9px 16px; font-size: 0.82rem;" onclick="app.openNoteEditor()">
-                        <i class="fa-solid fa-pen-to-square"></i> + Write New Note
-                    </button>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn-glass" style="padding: 9px 14px; font-size: 0.82rem; border-color: rgba(16,185,129,0.4); color: var(--accent-green);" onclick="document.getElementById('apkFileInput').click()">
+                            <i class="fa-brands fa-android"></i> + Upload APK with Icon
+                        </button>
+                        <button class="btn-gradient" style="padding: 9px 16px; font-size: 0.82rem;" onclick="app.openNoteEditor()">
+                            <i class="fa-solid fa-pen-to-square"></i> + Write New Note
+                        </button>
+                    </div>
                 </div>
 
                 <div class="drop-box" id="dropZone" onclick="document.getElementById('driveFileInput').click()">
                     <i class="fa-solid fa-folder-open gradient-text" style="font-size: 2.3rem; margin-bottom: 8px;"></i>
-                    <div style="font-size: 0.95rem; font-weight: 700;">Click to Select APKs / Images / Videos / Files or Drag & Drop</div>
+                    <div style="font-size: 0.95rem; font-weight: 700;">Click to Select Files / Images / Videos / APKs or Drag & Drop</div>
                     <div style="font-size: 0.74rem; color: var(--text-secondary); margin-top: 4px;">
-                        Max file size: <strong style="color: var(--accent-gold);">100 MB</strong> • Supports .apk, .mp4, .jpg, .png, .pdf, .zip & more
+                        Up to 100 MB supported • Saved in your connected Personal Firebase
                     </div>
-                    <input type="file" id="driveFileInput" multiple accept="*/*,.apk,application/vnd.android.package-archive" style="display: none;" onchange="app.uploadSelectedFiles(this.files)">
+                    <input type="file" id="driveFileInput" multiple style="display: none;" onchange="app.uploadSelectedFiles(this.files)">
+                    <input type="file" id="apkFileInput" accept=".apk,application/vnd.android.package-archive" style="display: none;" onchange="app.handleApkPick(this.files[0])">
                 </div>
 
-                <div class="progress-wrapper" id="uploadProgressWrapper">
+                <div id="uploadStatusMsg" style="font-size: 0.78rem; color: var(--accent-gold); font-weight: 700; margin-top: 8px;"></div>
+                <div class="progress-wrap" id="uploadProgressWrap">
                     <div class="progress-fill" id="uploadProgressFill"></div>
                 </div>
-                <div id="uploadStatusMsg" style="font-size: 0.78rem; color: var(--accent-gold); font-weight: 700; margin-top: 8px;"></div>
             </div>
 
             <!-- Category Filter & Search -->
@@ -664,13 +716,13 @@
 
                 <div style="position: relative; width: 100%; max-width: 300px;">
                     <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.85rem;"></i>
-                    <input type="text" class="form-control" style="padding: 8px 14px 8px 38px; border-radius: 99px; font-size: 0.84rem;" placeholder="Search APKs, files, notes..." oninput="app.setSearch(this.value)">
+                    <input type="text" class="form-control" style="padding: 8px 14px 8px 38px; border-radius: 99px; font-size: 0.84rem;" placeholder="Search saved files..." oninput="app.setSearch(this.value)">
                 </div>
             </div>
 
-            <!-- Bulk Action Toolbar -->
+            <!-- Bulk Action Toolbar (Select / Select All / Switch Vault / Download / Delete) -->
             <div class="bulk-toolbar" id="bulkToolbar">
-                <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span style="font-size: 0.85rem; font-weight: 800; color: #fff;">
                         <i class="fa-solid fa-check-double" style="color: var(--accent-purple);"></i>
                         <span id="selectedCountText">0</span> Selected
@@ -682,7 +734,10 @@
                         Clear
                     </button>
                 </div>
-                <div style="display: flex; gap: 8px;">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn-glass" style="padding: 7px 14px; font-size: 0.78rem; color: var(--accent-gold); border-color: rgba(245,158,11,0.45);" onclick="app.openMoveVaultModal()">
+                        <i class="fa-solid fa-right-left"></i> Move / Switch Firebase Vault
+                    </button>
                     <button class="btn-gradient" style="padding: 7px 14px; font-size: 0.78rem;" onclick="app.downloadSelected()">
                         <i class="fa-solid fa-download"></i> Download Selected
                     </button>
@@ -697,33 +752,75 @@
         </main>
     </div>
 
-    <!-- SHARE LINK MODAL -->
-    <div class="modal" id="shareModal" onclick="if(event.target===this) app.closeModal('shareModal')">
-        <div class="modal-content" style="max-width: 500px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+    <!-- APK UPLOAD WITH APP IMAGE MODAL -->
+    <div class="modal" id="apkUploadModal" onclick="if(event.target===this) app.closeApkModal()">
+        <div class="modal-content" style="max-width: 480px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
                 <h3 style="font-size: 1.08rem; font-weight: 800;">
-                    <i class="fa-solid fa-share-nodes gradient-text"></i> Public Share Link
+                    <i class="fa-brands fa-android" style="color: var(--accent-green);"></i> Upload APK with App Icon
                 </h3>
-                <button class="btn-glass" style="padding: 6px 11px;" onclick="app.closeModal('shareModal')">
+                <button class="btn-glass" style="padding: 6px 11px;" onclick="app.closeApkModal()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="event.preventDefault(); app.confirmApkUpload();">
+                <div class="form-group">
+                    <label>Selected APK File</label>
+                    <div id="pendingApkInfo" style="padding: 10px 12px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.35); border-radius: 10px; font-size: 0.84rem; font-weight: 700; color: #fff;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>App Display Name (Optional)</label>
+                    <input type="text" id="apkCustomName" class="form-control" placeholder="e.g. MyApp_v1.0.apk">
+                </div>
+
+                <div class="form-group">
+                    <label>App Icon / Image (Optional — Share Link par dikhega)</label>
+                    <input type="file" id="apkIconInput" accept="image/*" class="form-control" onchange="app.previewApkIcon(this.files[0])">
+                    <div id="apkIconPreviewBox" style="margin-top: 10px; display: none; align-items: center; gap: 12px;">
+                        <img id="apkIconPreviewImg" src="" style="width: 64px; height: 64px; border-radius: 14px; object-fit: cover; border: 1px solid var(--accent-purple);">
+                        <span style="font-size: 0.76rem; color: var(--accent-green); font-weight: 700;">✓ App Icon Ready</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
+                    <button type="button" class="btn-glass" style="padding: 10px 16px;" onclick="app.closeApkModal()">Cancel</button>
+                    <button type="submit" class="btn-gradient" style="padding: 10px 20px;">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Upload APK
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MOVE / SWITCH SELECTED FILES TO ANOTHER FIREBASE VAULT MODAL -->
+    <div class="modal" id="moveVaultModal" onclick="if(event.target===this) app.closeModal('moveVaultModal')">
+        <div class="modal-content" style="max-width: 460px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="font-size: 1.05rem; font-weight: 800;">
+                    <i class="fa-solid fa-right-left gradient-text"></i> Move Files to Another Firebase Vault
+                </h3>
+                <button class="btn-glass" style="padding: 6px 11px;" onclick="app.closeModal('moveVaultModal')">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
-                Is link se koi bhi user <strong>bina login kiye</strong> is file/APK/video ko preview aur download kar sakta hai:
+                Selected <strong id="moveSelectedCount" style="color: #fff;">0</strong> file(s) ko kis Firebase Vault mein transfer karna hai?
             </p>
-            <div style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-glass); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;">
-                <div id="shareModalFileName" style="font-size: 0.86rem; font-weight: 800; color: #fff; margin-bottom: 6px;"></div>
-                <input type="text" id="shareLinkInput" class="form-control" readonly style="font-size: 0.78rem; color: var(--accent-green); font-family: monospace;" onclick="this.select()">
+            <div class="form-group">
+                <label>Target Storage Firebase Vault *</label>
+                <select id="targetVaultSelect" class="form-control"></select>
             </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button type="button" class="btn-gradient" style="flex: 1; padding: 10px;" onclick="app.copyShareLink()">
-                    <i class="fa-solid fa-copy"></i> Copy Link
-                </button>
-                <button type="button" class="btn-glass" style="padding: 10px 14px; color: #25d366; border-color: rgba(37,211,102,0.35);" onclick="app.shareOnWhatsApp()">
-                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
-                </button>
-                <button type="button" class="btn-glass" style="padding: 10px 14px; color: var(--accent-red);" id="revokeShareBtn">
-                    <i class="fa-solid fa-link-slash"></i> Disable Link
+            <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-top: 10px;">
+                <input type="checkbox" id="deleteFromSourceCheck" checked style="width: 17px; height: 17px; accent-color: var(--accent-purple);">
+                <label for="deleteFromSourceCheck" style="margin: 0; cursor: pointer;">Transfer ke baad purane Firebase se delete kar dein (Move)</label>
+            </div>
+            <div id="moveStatusMsg" style="font-size: 0.78rem; color: var(--accent-gold); font-weight: 700; margin-top: 8px;"></div>
+            <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
+                <button type="button" class="btn-glass" style="padding: 10px 16px;" onclick="app.closeModal('moveVaultModal')">Cancel</button>
+                <button type="button" id="confirmMoveBtn" class="btn-gradient" style="padding: 10px 18px;" onclick="app.executeMoveToVault()">
+                    <i class="fa-solid fa-paper-plane"></i> Transfer Now
                 </button>
             </div>
         </div>
@@ -738,8 +835,8 @@
                     <div id="previewFileMeta" style="font-size: 0.74rem; color: var(--text-secondary);"></div>
                 </div>
                 <div style="display: flex; gap: 8px; flex-shrink: 0;">
-                    <button class="btn-glass" style="padding: 8px 12px; font-size: 0.8rem; color: var(--accent-green);" id="previewShareBtn">
-                        <i class="fa-solid fa-share-nodes"></i> Share
+                    <button class="btn-glass" style="padding: 8px 12px; font-size: 0.8rem; color: var(--accent-blue);" id="previewShareBtn">
+                        <i class="fa-solid fa-share-nodes"></i> Share Link
                     </button>
                     <button class="btn-gradient" style="padding: 8px 14px; font-size: 0.8rem;" id="previewDownloadBtn">
                         <i class="fa-solid fa-download"></i> Download
@@ -768,7 +865,7 @@
                 <input type="hidden" id="editNoteId">
                 <div class="form-group">
                     <label>Note Title *</label>
-                    <input type="text" id="noteTitleInp" class="form-control" placeholder="e.g. Important Passwords, App Links, Study Notes..." required>
+                    <input type="text" id="noteTitleInp" class="form-control" placeholder="e.g. Important Passwords, Shopping List, Study Notes..." required>
                 </div>
                 <div class="form-group">
                     <label>Write Your Text / Note *</label>
@@ -777,37 +874,40 @@
                 <div style="display: flex; gap: 8px; justify-content: flex-end;">
                     <button type="button" class="btn-glass" style="padding: 10px 16px;" onclick="app.closeModal('noteModal')">Cancel</button>
                     <button type="submit" class="btn-gradient" style="padding: 10px 20px;">
-                        <i class="fa-solid fa-floppy-disk"></i> Save Note to Cloud
+                        <i class="fa-solid fa-floppy-disk"></i> Save Note to Vault
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- FIREBASE CONFIG SETTINGS MODAL -->
+    <!-- PERSONAL STORAGE FIREBASE VAULTS MODAL -->
     <div class="modal" id="firebaseModal" onclick="if(event.target===this) app.closeModal('firebaseModal')">
-        <div class="modal-content" style="max-width: 550px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div class="modal-content" style="max-width: 560px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                 <h3 style="font-size: 1.08rem; font-weight: 800;">
-                    <i class="fa-solid fa-fire gradient-text"></i> Firebase Servers & 1-Click Switch
+                    <i class="fa-solid fa-fire gradient-text"></i> My Personal Storage Firebase Vaults
                 </h3>
                 <button class="btn-glass" style="padding: 6px 11px;" onclick="app.closeModal('firebaseModal')">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
+            <p style="font-size: 0.74rem; color: var(--text-secondary); margin-bottom: 12px;">
+                Files save karne ke liye apna personal Firebase Realtime Database add karein. Aap multiple Firebase add karke kabhi bhi switch kar sakte hain.
+            </p>
 
             <!-- SAVED FIREBASE HISTORY -->
             <div style="margin-bottom: 14px;">
                 <label style="display: block; font-size: 0.78rem; font-weight: 700; color: var(--accent-green); margin-bottom: 8px;">
-                    <i class="fa-solid fa-clock-rotate-left"></i> Saved Firebase History (Click "Switch" to Connect)
+                    <i class="fa-solid fa-cloud"></i> Your Saved Firebase Storage Vaults (1-Click Switch)
                 </label>
-                <div id="firebaseHistoryList" style="display: flex; flex-direction: column; gap: 8px; max-height: 185px; overflow-y: auto;"></div>
+                <div id="firebaseHistoryList" style="display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto;"></div>
             </div>
 
             <hr style="border: 0; border-top: 1px solid var(--border-glass); margin: 14px 0;">
 
             <p style="font-size: 0.78rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">
-                <i class="fa-solid fa-plus-circle" style="color: var(--accent-purple);"></i> Add New Firebase Server
+                <i class="fa-solid fa-plus-circle" style="color: var(--accent-purple);"></i> Add New Storage Firebase
             </p>
 
             <div class="form-group">
@@ -817,8 +917,8 @@
 
             <form onsubmit="event.preventDefault(); app.saveFirebaseConfig();">
                 <div class="form-group">
-                    <label>Server Name (Optional — Pehchan ke liye)</label>
-                    <input type="text" id="fbServerName" class="form-control" placeholder="e.g. Personal Vault 2, Backup Server...">
+                    <label>Vault Name (Optional — Pehchan ke liye)</label>
+                    <input type="text" id="fbServerName" class="form-control" placeholder="e.g. Photos Vault, Videos Firebase, Personal Backup...">
                 </div>
                 <div class="form-group">
                     <label>apiKey *</label>
@@ -840,7 +940,7 @@
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                     <div class="form-group">
-                        <label>storageBucket (100 MB Uploads ke liye zaroori)</label>
+                        <label>storageBucket</label>
                         <input type="text" id="fbStorageBucket" class="form-control" placeholder="your-project.firebasestorage.app">
                     </div>
                     <div class="form-group">
@@ -855,7 +955,7 @@
 
                 <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
                     <button type="submit" class="btn-gradient" style="flex: 1; padding: 11px;">
-                        <i class="fa-solid fa-floppy-disk"></i> Save to History & Switch
+                        <i class="fa-solid fa-floppy-disk"></i> Save to My Account & Connect
                     </button>
                 </div>
             </form>
@@ -888,15 +988,14 @@
     <!-- Toast Container -->
     <div id="toastContainer"></div>
 
-    <!-- Firebase v10 Modular SDK (Realtime Database + Firebase Storage for 100MB Uploads) -->
+    <!-- Firebase v10 Modular SDK -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+        import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
         import { getDatabase, ref, set, get, update, remove, onValue, off } 
                from "https://www.gstatic.com/firebasejs/10.9.0/firebase-database.js";
-        import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL, deleteObject }
-               from "https://www.gstatic.com/firebasejs/10.9.0/firebase-storage.js";
 
-        const DEFAULT_FIREBASE_CONFIG = {
+        // 1. MASTER FIREBASE (Login, Settings, aur Public Share Registry)
+        const MASTER_FIREBASE_CONFIG = {
             apiKey: "AIzaSyDeJeap763kAEYjjCXaTP4EEDfvmE29hEw",
             authDomain: "saurabhadmin-fd6cb.firebaseapp.com",
             databaseURL: "https://saurabhadmin-fd6cb-default-rtdb.firebaseio.com",
@@ -906,207 +1005,213 @@
             appId: "1:1094207249669:web:66b4c2f55805c44be52b6c"
         };
 
-        const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB Limit
+        const masterApp = initializeApp(MASTER_FIREBASE_CONFIG, "masterAuthApp");
+        const masterDb = getDatabase(masterApp);
 
-        let activeFirebaseConfig = DEFAULT_FIREBASE_CONFIG;
-        try {
-            const customCfg = localStorage.getItem('rudra_custom_firebase_config');
-            if (customCfg) {
-                const parsed = JSON.parse(customCfg);
-                if (parsed && parsed.apiKey && parsed.databaseURL) {
-                    activeFirebaseConfig = parsed;
-                }
-            }
-        } catch (e) {
-            console.warn('Invalid custom config, using default.');
-        }
+        // 2. USER STORAGE FIREBASE
+        let storageApp = null;
+        let storageDb = null;
 
-        let fbApp, db, storage;
-        try {
-            fbApp = initializeApp(activeFirebaseConfig);
-            db = getDatabase(fbApp);
-            storage = getStorage(fbApp);
-        } catch (err) {
-            alert('Firebase Config Error: ' + err.message + '\nResetting to default Firebase.');
-            localStorage.removeItem('rudra_custom_firebase_config');
-            fbApp = initializeApp(DEFAULT_FIREBASE_CONFIG);
-            db = getDatabase(fbApp);
-            storage = getStorage(fbApp);
-        }
+        const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB
+        const CHUNK_CHAR_SIZE = 750 * 1024; // ~750 KB per chunk for RTDB stability
 
         window.state = {
             authMode: 'login',
             currentUser: null,
+            vaults: {},
+            activeVaultId: null,
             files: {},
             activeCategory: 'all',
             searchQuery: '',
-            activeListener: null,
+            activeFileListener: null,
+            activeVaultListener: null,
             selectedIds: new Set(),
-            currentShareFileId: null
+            pendingApkFile: null,
+            pendingApkIconDataUrl: null
         };
 
         const app = {
             async init() {
-                this.setupDragAndDrop();
-
-                // Check if opened via Public Share Link (?share=share_xxx)
-                const urlParams = new URLSearchParams(window.location.search);
-                const shareId = urlParams.get('share');
+                // Check if opened via Public Share Link (?share=shareId)
+                const params = new URLSearchParams(window.location.search);
+                const shareId = params.get('share');
                 if (shareId) {
-                    await this.openPublicShareView(shareId);
+                    await this.renderPublicSharePage(shareId);
                     return;
                 }
 
+                document.getElementById('authView').style.display = 'flex';
+                this.setupDragAndDrop();
                 const savedUser = localStorage.getItem('rudra_drive_username');
                 if (savedUser) {
                     this.openDashboard(savedUser, false);
                 }
             },
 
-            // ==================== PUBLIC SHARE LINK (NO LOGIN REQUIRED) ====================
-            async openPublicShareView(shareId) {
+            // ==========================================
+            // PUBLIC SHARE LINK PAGE (CLEAN, NO LOGIN)
+            // ==========================================
+            async renderPublicSharePage(shareId) {
                 document.getElementById('authView').style.display = 'none';
                 document.getElementById('driveView').style.display = 'none';
                 document.getElementById('publicShareView').style.display = 'flex';
 
                 const container = document.getElementById('publicShareContent');
+
                 try {
-                    const snap = await get(ref(db, `publicShares/${shareId}`));
-                    if (!snap.exists()) {
+                    const shareSnap = await get(ref(masterDb, `sharedLinks/${shareId}`));
+                    if (!shareSnap.exists()) {
                         container.innerHTML = `
-                            <div style="padding: 25px;">
-                                <i class="fa-solid fa-link-slash" style="font-size: 3rem; color: var(--accent-red); margin-bottom: 12px;"></i>
-                                <h3 style="font-size: 1.1rem; font-weight: 800;">Link Expired or Not Found</h3>
-                                <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 6px;">
-                                    Yeh share link disable kar diya gaya hai ya file delete ho chuki hai.
-                                </p>
+                            <div class="share-generic-icon" style="color: var(--accent-red); border-color: rgba(239,68,68,0.4);">
+                                <i class="fa-solid fa-link-slash"></i>
                             </div>
+                            <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 6px;">Link Invalid or Expired</h2>
+                            <p style="font-size: 0.84rem; color: var(--text-secondary);">Yeh file delete ho chuki hai ya link galat hai.</p>
                         `;
                         return;
                     }
 
-                    const file = snap.val();
-                    let previewBlock = '';
+                    const shareMeta = shareSnap.val();
+                    const isApk = shareMeta.category === 'apk';
+                    const sizeText = this.formatBytes(shareMeta.sizeBytes);
 
-                    if (file.category === 'image') {
-                        previewBlock = `<img src="${file.fileUrl}" style="max-width: 100%; max-height: 320px; border-radius: 12px; margin-bottom: 14px;">`;
-                    } else if (file.category === 'video') {
-                        previewBlock = `<video src="${file.fileUrl}" controls style="max-width: 100%; max-height: 320px; border-radius: 12px; margin-bottom: 14px;"></video>`;
-                    } else if (file.category === 'apk') {
-                        previewBlock = `
-                            <div style="width: 74px; height: 74px; border-radius: 20px; background: rgba(61, 220, 132, 0.14); border: 1px solid var(--accent-android); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;">
-                                <i class="fa-brands fa-android" style="font-size: 2.5rem; color: var(--accent-android);"></i>
-                            </div>
-                        `;
-                    } else if (file.category === 'note') {
-                        previewBlock = `
-                            <pre style="text-align: left; white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 0.86rem; background: rgba(255,255,255,0.04); padding: 14px; border-radius: 12px; max-height: 240px; overflow-y: auto; margin-bottom: 14px; color: #f8fafc;">${this.escapeHtml(file.noteText || '')}</pre>
-                        `;
+                    let iconBlock = '';
+                    if (isApk && shareMeta.apkIcon) {
+                        iconBlock = `<img src="${shareMeta.apkIcon}" alt="App Icon" class="share-apk-icon">`;
+                    } else if (isApk) {
+                        iconBlock = `<div class="share-generic-icon" style="color: var(--accent-green);"><i class="fa-brands fa-android"></i></div>`;
+                    } else if (shareMeta.category === 'image') {
+                        iconBlock = `<div class="share-generic-icon" style="color: var(--accent-purple);"><i class="fa-solid fa-image"></i></div>`;
+                    } else if (shareMeta.category === 'video') {
+                        iconBlock = `<div class="share-generic-icon" style="color: var(--accent-gold);"><i class="fa-solid fa-video"></i></div>`;
                     } else {
-                        previewBlock = `
-                            <div style="width: 74px; height: 74px; border-radius: 20px; background: rgba(56, 189, 248, 0.14); border: 1px solid var(--accent-blue); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;">
-                                <i class="fa-solid fa-file-arrow-down" style="font-size: 2.3rem; color: var(--accent-blue);"></i>
-                            </div>
-                        `;
+                        iconBlock = `<div class="share-generic-icon" style="color: var(--accent-blue);"><i class="fa-solid fa-file-arrow-down"></i></div>`;
                     }
 
                     container.innerHTML = `
-                        ${previewBlock}
-                        <h2 style="font-size: 1.08rem; font-weight: 800; word-break: break-word;">${this.escapeHtml(file.name)}</h2>
-                        <div style="font-size: 0.78rem; color: var(--text-secondary); margin: 6px 0 18px;">
-                            Size: <strong style="color: var(--accent-gold);">${this.formatBytes(file.sizeBytes)}</strong> • Shared by <strong>@${this.escapeHtml(file.owner || 'user')}</strong>
+                        ${iconBlock}
+                        <h2 style="font-size: 1.18rem; font-weight: 800; word-break: break-word; line-height: 1.4; margin-bottom: 8px;">
+                            ${this.escapeHtml(shareMeta.name)}
+                        </h2>
+                        <div style="display: inline-block; padding: 5px 14px; border-radius: 99px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-glass); font-size: 0.82rem; font-weight: 700; color: var(--accent-gold); margin-bottom: 24px;">
+                            Size: ${sizeText}
                         </div>
-                        <button type="button" id="publicDownloadBtn" class="btn-gradient" style="width: 100%; padding: 13px; font-size: 0.95rem;">
-                            <i class="fa-solid fa-download"></i> Download File Now
+                        <button id="publicDownloadBtn" class="btn-gradient" style="width: 100%; padding: 14px 20px; font-size: 1rem; border-radius: 14px;">
+                            <i class="fa-solid fa-download"></i> Download File
                         </button>
+                        <div id="publicDownloadStatus" style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 12px;"></div>
                     `;
 
-                    document.getElementById('publicDownloadBtn').onclick = () => this.triggerDirectDownload(file);
+                    document.getElementById('publicDownloadBtn').onclick = () => this.downloadFromPublicShare(shareMeta);
                 } catch (err) {
-                    container.innerHTML = `<p style="color: var(--accent-red); font-size: 0.85rem;">Error loading file: ${err.message}</p>`;
+                    container.innerHTML = `
+                        <p style="color: var(--accent-red); font-weight: 700;">Error loading file: ${this.escapeHtml(err.message)}</p>
+                    `;
                 }
             },
 
-            exitPublicShare() {
-                window.history.replaceState({}, document.title, window.location.pathname);
-                document.getElementById('publicShareView').style.display = 'none';
-                const savedUser = localStorage.getItem('rudra_drive_username');
-                if (savedUser) {
-                    this.openDashboard(savedUser, false);
-                } else {
-                    document.getElementById('authView').style.display = 'flex';
+            async downloadFromPublicShare(shareMeta) {
+                const btn = document.getElementById('publicDownloadBtn');
+                const statusEl = document.getElementById('publicDownloadStatus');
+                btn.disabled = true;
+                statusEl.innerText = 'Preparing download...';
+
+                let pubApp = null;
+                try {
+                    const vc = shareMeta.vaultConfig;
+                    pubApp = initializeApp({
+                        apiKey: vc.apiKey,
+                        authDomain: vc.authDomain || '',
+                        databaseURL: vc.databaseURL,
+                        projectId: vc.projectId,
+                        storageBucket: vc.storageBucket || '',
+                        messagingSenderId: vc.messagingSenderId || '',
+                        appId: vc.appId || ''
+                    }, 'publicShareFetch_' + Date.now());
+
+                    const pubDb = getDatabase(pubApp);
+                    const fileSnap = await get(ref(pubDb, `cloudFiles/${shareMeta.owner}/${shareMeta.fileId}`));
+
+                    if (!fileSnap.exists()) {
+                        statusEl.innerText = '❌ File storage mein nahi mili.';
+                        btn.disabled = false;
+                        return;
+                    }
+
+                    const fileData = fileSnap.val();
+                    const fullDataUrl = await this.assembleFileDataUrl(pubDb, shareMeta.owner, fileData, (pct) => {
+                        statusEl.innerText = `Downloading... ${pct}%`;
+                    });
+
+                    const a = document.createElement('a');
+                    a.href = fullDataUrl;
+                    a.download = fileData.name || shareMeta.name || 'download';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+
+                    statusEl.innerText = '✅ Download started!';
+                } catch (err) {
+                    statusEl.innerText = '❌ Download failed: ' + err.message;
+                } finally {
+                    btn.disabled = false;
+                    if (pubApp) {
+                        try { await deleteApp(pubApp); } catch (e) {}
+                    }
                 }
             },
 
-            async openShareModal(fileId) {
+            async shareFile(fileId) {
                 const item = state.files[fileId];
-                if (!item || !state.currentUser) return;
+                if (!item || !state.currentUser || !state.activeVaultId) return;
 
-                state.currentShareFileId = fileId;
-                let shareId = item.shareId;
+                const activeVault = state.vaults[state.activeVaultId];
+                if (!activeVault) {
+                    this.showToast('⚠️ Active Firebase vault nahi mila.');
+                    return;
+                }
 
-                if (!shareId) {
-                    shareId = 'share_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
-                    const publicPayload = {
+                try {
+                    const shareId = item.shareId || ('sh_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 6));
+
+                    // Save share pointer in Master DB so anyone with link can download without login
+                    await set(ref(masterDb, `sharedLinks/${shareId}`), {
                         shareId: shareId,
                         fileId: item.id,
                         owner: state.currentUser,
                         name: item.name,
                         category: item.category,
-                        mimeType: item.mimeType || 'application/octet-stream',
                         sizeBytes: item.sizeBytes || 0,
-                        fileUrl: item.fileUrl,
-                        noteText: item.noteText || '',
-                        sharedAt: Date.now()
-                    };
+                        apkIcon: item.apkIcon || null,
+                        vaultConfig: {
+                            apiKey: activeVault.apiKey,
+                            authDomain: activeVault.authDomain || '',
+                            databaseURL: activeVault.databaseURL,
+                            projectId: activeVault.projectId,
+                            storageBucket: activeVault.storageBucket || '',
+                            messagingSenderId: activeVault.messagingSenderId || '',
+                            appId: activeVault.appId || ''
+                        },
+                        createdAt: Date.now()
+                    });
 
-                    try {
-                        await set(ref(db, `publicShares/${shareId}`), publicPayload);
-                        await update(ref(db, `cloudFiles/${state.currentUser}/${fileId}`), { shareId: shareId });
-                    } catch (err) {
-                        this.showToast('❌ Share link error: ' + err.message);
-                        return;
+                    if (!item.shareId && storageDb) {
+                        await update(ref(storageDb, `cloudFiles/${state.currentUser}/${fileId}`), { shareId });
                     }
-                }
 
-                const shareUrl = `${window.location.origin}${window.location.pathname}?share=${shareId}`;
-                document.getElementById('shareModalFileName').innerText = item.name;
-                document.getElementById('shareLinkInput').value = shareUrl;
-                document.getElementById('revokeShareBtn').onclick = () => this.revokeShareLink(fileId, shareId);
+                    const baseUrl = window.location.href.split('?')[0].split('#')[0];
+                    const shareUrl = `${baseUrl}?share=${shareId}`;
 
-                this.openModal('shareModal');
-            },
-
-            copyShareLink() {
-                const inp = document.getElementById('shareLinkInput');
-                inp.select();
-                navigator.clipboard.writeText(inp.value).then(() => {
-                    this.showToast('🔗 Share link copied! Koi bhi bina login download kar sakta hai.');
-                });
-            },
-
-            shareOnWhatsApp() {
-                const url = document.getElementById('shareLinkInput').value;
-                const name = document.getElementById('shareModalFileName').innerText;
-                const text = encodeURIComponent(`Download "${name}" from Rudra Cloud Drive:\n${url}`);
-                window.open(`https://wa.me/?text=${text}`, '_blank');
-            },
-
-            async revokeShareLink(fileId, shareId) {
-                if (!state.currentUser) return;
-                if (!confirm('Is file ka public share link disable karein?')) return;
-
-                try {
-                    await remove(ref(db, `publicShares/${shareId}`));
-                    await update(ref(db, `cloudFiles/${state.currentUser}/${fileId}`), { shareId: null });
-                    this.closeModal('shareModal');
-                    this.showToast('🔒 Public share link disabled!');
+                    await navigator.clipboard.writeText(shareUrl);
+                    this.showToast('🔗 Share link copied! Bina login koi bhi download kar sakta hai.');
                 } catch (err) {
-                    this.showToast('❌ Error: ' + err.message);
+                    this.showToast('❌ Share link error: ' + err.message);
                 }
             },
 
-            // ==================== AUTHENTICATION ====================
+            // ==========================================
+            // AUTH & DASHBOARD
+            // ==========================================
             setAuthMode(mode) {
                 state.authMode = mode;
                 document.getElementById('btnModeLogin').classList.toggle('active', mode === 'login');
@@ -1138,7 +1243,7 @@
                 btn.disabled = true;
 
                 try {
-                    const userRef = ref(db, `cloudUsers/${username}`);
+                    const userRef = ref(masterDb, `cloudUsers/${username}`);
                     const snap = await get(userRef);
 
                     if (state.authMode === 'register') {
@@ -1150,6 +1255,7 @@
                         await set(userRef, {
                             username: username,
                             password: password,
+                            activeVaultId: null,
                             createdAt: Date.now()
                         });
                         this.showToast('🎉 Account ban gaya! Logging in...');
@@ -1175,7 +1281,7 @@
                 }
             },
 
-            openDashboard(username, notify = true) {
+            async openDashboard(username, notify = true) {
                 state.currentUser = username;
                 localStorage.setItem('rudra_drive_username', username);
 
@@ -1187,21 +1293,117 @@
 
                 if (notify) this.showToast(`Welcome, @${username}!`);
 
-                if (state.activeListener) off(state.activeListener);
+                const userRef = ref(masterDb, `cloudUsers/${username}`);
+                const userSnap = await get(userRef);
+                const userData = userSnap.exists() ? userSnap.val() : {};
 
-                state.activeListener = ref(db, `cloudFiles/${username}`);
-                onValue(state.activeListener, (snapshot) => {
+                if (state.activeVaultListener) off(state.activeVaultListener);
+                state.activeVaultListener = ref(masterDb, `cloudUsers/${username}/storageVaults`);
+
+                onValue(state.activeVaultListener, async (snap) => {
+                    state.vaults = snap.val() || {};
+                    const vaultKeys = Object.keys(state.vaults);
+                    document.getElementById('vaultCountBadge').innerText = vaultKeys.length;
+
+                    const desiredVaultId = userData.activeVaultId && state.vaults[userData.activeVaultId]
+                        ? userData.activeVaultId
+                        : (vaultKeys[0] || null);
+
+                    if (!storageDb || state.activeVaultId !== desiredVaultId) {
+                        await this.connectStorageVault(desiredVaultId, false);
+                    }
+                    this.renderFirebaseHistory();
+                });
+            },
+
+            async connectStorageVault(vaultId, savePreference = true) {
+                if (state.activeFileListener) {
+                    off(state.activeFileListener);
+                    state.activeFileListener = null;
+                }
+                if (storageApp) {
+                    try { await deleteApp(storageApp); } catch (e) {}
+                    storageApp = null;
+                }
+
+                state.selectedIds.clear();
+                this.updateBulkToolbar();
+
+                const vault = vaultId ? state.vaults[vaultId] : null;
+                const iconBox = document.getElementById('vaultStatusIcon');
+
+                if (!vault) {
+                    storageDb = null;
+                    state.activeVaultId = null;
+                    state.files = {};
+                    this.updateStats();
+                    this.renderFiles();
+                    document.getElementById('activeVaultName').innerText = '⚠️ No Storage Firebase Connected (Add Your Firebase)';
+                    iconBox.style.background = 'rgba(245,158,11,0.18)';
+                    iconBox.style.color = 'var(--accent-gold)';
+                    this.renderFirebaseHistory();
+                    return;
+                }
+
+                state.activeVaultId = vault.id || vaultId;
+
+                try {
+                    storageApp = initializeApp({
+                        apiKey: vault.apiKey,
+                        authDomain: vault.authDomain || '',
+                        databaseURL: vault.databaseURL,
+                        projectId: vault.projectId,
+                        storageBucket: vault.storageBucket || '',
+                        messagingSenderId: vault.messagingSenderId || '',
+                        appId: vault.appId || ''
+                    }, "userStorageVault_" + Date.now());
+                    storageDb = getDatabase(storageApp);
+                } catch (err) {
+                    this.showToast('❌ Vault Connection Error: ' + err.message);
+                    storageDb = null;
+                    state.activeVaultId = null;
+                    return;
+                }
+
+                document.getElementById('activeVaultName').innerText =
+                    `${vault.serverName || vault.projectId} (${vault.projectId})`;
+                iconBox.style.background = 'rgba(16,185,129,0.18)';
+                iconBox.style.color = 'var(--accent-green)';
+
+                if (savePreference && state.currentUser) {
+                    await update(ref(masterDb, `cloudUsers/${state.currentUser}`), {
+                        activeVaultId: state.activeVaultId
+                    });
+                }
+
+                state.activeFileListener = ref(storageDb, `cloudFiles/${state.currentUser}`);
+                onValue(state.activeFileListener, (snapshot) => {
                     state.files = snapshot.val() || {};
                     this.updateStats();
                     this.updateBulkToolbar();
                     this.renderFiles();
+                }, (error) => {
+                    this.showToast('⚠️ Firebase Rules Error: ' + error.message);
+                    state.files = {};
+                    this.updateStats();
+                    this.renderFiles();
                 });
+
+                this.renderFirebaseHistory();
             },
 
-            logout() {
-                if (state.activeListener) off(state.activeListener);
+            async logout() {
+                if (state.activeFileListener) off(state.activeFileListener);
+                if (state.activeVaultListener) off(state.activeVaultListener);
+                if (storageApp) {
+                    try { await deleteApp(storageApp); } catch (e) {}
+                    storageApp = null;
+                }
+                storageDb = null;
                 state.currentUser = null;
                 state.files = {};
+                state.vaults = {};
+                state.activeVaultId = null;
                 localStorage.removeItem('rudra_drive_username');
                 document.getElementById('driveView').style.display = 'none';
                 document.getElementById('authView').style.display = 'flex';
@@ -1213,7 +1415,7 @@
                 const next = document.getElementById('newPassInp').value.trim();
                 if (!state.currentUser || next.length < 4) return;
 
-                const userRef = ref(db, `cloudUsers/${state.currentUser}`);
+                const userRef = ref(masterDb, `cloudUsers/${state.currentUser}`);
                 const snap = await get(userRef);
                 if (!snap.exists() || snap.val().password !== curr) {
                     this.showToast('❌ Current password galat hai!');
@@ -1227,7 +1429,9 @@
                 this.showToast('✅ Password updated!');
             },
 
-            // ==================== FILE UPLOAD (UP TO 100 MB + APK SUPPORT) ====================
+            // ==========================================
+            // FILE & APK UPLOAD (UP TO 100 MB + CHUNKING)
+            // ==========================================
             setupDragAndDrop() {
                 const zone = document.getElementById('dropZone');
                 ['dragenter', 'dragover'].forEach(ev => {
@@ -1257,6 +1461,30 @@
                 return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
             },
 
+            compressImage(file, maxSize = 1000) {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > h && w > maxSize) { h *= maxSize / w; w = maxSize; }
+                            else if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+                            canvas.width = Math.round(w);
+                            canvas.height = Math.round(h);
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            resolve(canvas.toDataURL('image/png', 0.85));
+                        };
+                        img.onerror = () => resolve(e.target.result);
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            },
+
             readBinaryAsDataUrl(file) {
                 return new Promise((resolve, reject) => {
                     const reader = new FileReader();
@@ -1266,34 +1494,160 @@
                 });
             },
 
-            uploadToFirebaseStorage(file, storagePath, onProgress) {
-                return new Promise((resolve, reject) => {
-                    const fileRef = sRef(storage, storagePath);
-                    const uploadTask = uploadBytesResumable(fileRef, file);
+            setUploadProgress(percent, text = '') {
+                const wrap = document.getElementById('uploadProgressWrap');
+                const fill = document.getElementById('uploadProgressFill');
+                const msg = document.getElementById('uploadStatusMsg');
+                if (percent === null) {
+                    wrap.style.display = 'none';
+                    fill.style.width = '0%';
+                    msg.innerText = '';
+                } else {
+                    wrap.style.display = 'block';
+                    fill.style.width = `${percent}%`;
+                    msg.innerText = text;
+                }
+            },
 
-                    uploadTask.on(
-                        'state_changed',
-                        (snapshot) => {
-                            const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-                            if (onProgress) onProgress(pct);
-                        },
-                        (error) => reject(error),
-                        async () => {
-                            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                            resolve(downloadURL);
+            async saveDataUrlWithChunking(dbInstance, username, fileId, payload, fullDataUrl, onProgress) {
+                if (fullDataUrl.length <= CHUNK_CHAR_SIZE) {
+                    payload.isChunked = false;
+                    payload.fileUrl = fullDataUrl;
+                    if (onProgress) onProgress(90);
+                    await set(ref(dbInstance, `cloudFiles/${username}/${fileId}`), payload);
+                    if (onProgress) onProgress(100);
+                } else {
+                    const totalChunks = Math.ceil(fullDataUrl.length / CHUNK_CHAR_SIZE);
+                    payload.isChunked = true;
+                    payload.totalChunks = totalChunks;
+                    payload.fileUrl = '';
+
+                    await set(ref(dbInstance, `cloudFiles/${username}/${fileId}`), payload);
+
+                    for (let c = 0; c < totalChunks; c++) {
+                        const slice = fullDataUrl.slice(c * CHUNK_CHAR_SIZE, (c + 1) * CHUNK_CHAR_SIZE);
+                        await set(ref(dbInstance, `cloudFileChunks/${username}/${fileId}/${c}`), slice);
+                        if (onProgress) {
+                            onProgress(Math.round(((c + 1) / totalChunks) * 100));
                         }
-                    );
-                });
+                    }
+                }
+            },
+
+            async assembleFileDataUrl(dbInstance, username, item, onProgress) {
+                if (!item.isChunked) {
+                    return item.fileUrl;
+                }
+                const total = item.totalChunks || 0;
+                let assembled = '';
+                for (let c = 0; c < total; c++) {
+                    const snap = await get(ref(dbInstance, `cloudFileChunks/${username}/${item.id}/${c}`));
+                    if (snap.exists()) {
+                        assembled += snap.val();
+                    }
+                    if (onProgress) {
+                        onProgress(Math.round(((c + 1) / total) * 100));
+                    }
+                }
+                return assembled;
+            },
+
+            // APK Upload Handler with App Image
+            handleApkPick(file) {
+                if (!file) return;
+                if (!storageDb) {
+                    document.getElementById('apkFileInput').value = '';
+                    this.showToast('⚠️ Pehle apna personal Firebase add karein!');
+                    this.openFirebaseModal();
+                    return;
+                }
+                if (file.size > MAX_FILE_SIZE_BYTES) {
+                    document.getElementById('apkFileInput').value = '';
+                    this.showToast('❌ APK file 100 MB se badi hai!');
+                    return;
+                }
+
+                state.pendingApkFile = file;
+                state.pendingApkIconDataUrl = null;
+                document.getElementById('pendingApkInfo').innerText = `📦 ${file.name} (${this.formatBytes(file.size)})`;
+                document.getElementById('apkCustomName').value = file.name;
+                document.getElementById('apkIconInput').value = '';
+                document.getElementById('apkIconPreviewBox').style.display = 'none';
+                this.openModal('apkUploadModal');
+            },
+
+            async previewApkIcon(imgFile) {
+                if (!imgFile) return;
+                const compressedIcon = await this.compressImage(imgFile, 300);
+                state.pendingApkIconDataUrl = compressedIcon;
+                document.getElementById('apkIconPreviewImg').src = compressedIcon;
+                document.getElementById('apkIconPreviewBox').style.display = 'flex';
+            },
+
+            closeApkModal() {
+                state.pendingApkFile = null;
+                state.pendingApkIconDataUrl = null;
+                document.getElementById('apkFileInput').value = '';
+                this.closeModal('apkUploadModal');
+            },
+
+            async confirmApkUpload() {
+                const file = state.pendingApkFile;
+                if (!file || !state.currentUser || !storageDb) return;
+
+                let customName = document.getElementById('apkCustomName').value.trim() || file.name;
+                if (!customName.toLowerCase().endsWith('.apk')) {
+                    customName += '.apk';
+                }
+                const apkIcon = state.pendingApkIconDataUrl;
+                this.closeApkModal();
+
+                this.setUploadProgress(5, `⏳ Reading APK: ${customName}...`);
+                try {
+                    const dataUrl = await this.readBinaryAsDataUrl(file);
+                    const fileId = 'file_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+
+                    const payload = {
+                        id: fileId,
+                        name: customName,
+                        category: 'apk',
+                        mimeType: 'application/vnd.android.package-archive',
+                        sizeBytes: file.size,
+                        apkIcon: apkIcon || null,
+                        uploadedAt: Date.now()
+                    };
+
+                    await this.saveDataUrlWithChunking(storageDb, state.currentUser, fileId, payload, dataUrl, (pct) => {
+                        this.setUploadProgress(pct, `⏳ Uploading APK (${pct}%): ${customName}...`);
+                    });
+
+                    this.setUploadProgress(null);
+                    this.showToast(`✅ APK "${customName}" saved to your Personal Firebase!`);
+                } catch (err) {
+                    this.setUploadProgress(null);
+                    this.showToast(`❌ APK Upload Failed: ${err.message}`);
+                }
             },
 
             async uploadSelectedFiles(fileList) {
                 if (!state.currentUser) return;
+                if (!storageDb) {
+                    document.getElementById('driveFileInput').value = '';
+                    this.showToast('⚠️ Pehle apna personal Firebase add karein!');
+                    this.openFirebaseModal();
+                    return;
+                }
+
                 const files = Array.from(fileList || []);
                 if (!files.length) return;
 
-                const statusEl = document.getElementById('uploadStatusMsg');
-                const progWrap = document.getElementById('uploadProgressWrapper');
-                const progFill = document.getElementById('uploadProgressFill');
+                // Agar user ne single APK select kiya hai toh App Image lagane ka modal dikhayein
+                if (files.length === 1 && this.getFileCategory(files[0].type || '', files[0].name) === 'apk') {
+                    document.getElementById('driveFileInput').value = '';
+                    this.handleApkPick(files[0]);
+                    return;
+                }
+
                 let savedCount = 0;
 
                 for (let i = 0; i < files.length; i++) {
@@ -1301,81 +1655,58 @@
                     const category = this.getFileCategory(file.type || '', file.name);
 
                     if (file.size > MAX_FILE_SIZE_BYTES) {
-                        this.showToast(`⚠️ "${file.name}" 100 MB se bada hai! Max 100 MB allowed.`);
+                        this.showToast(`⚠️ "${file.name}" 100 MB se bada hai. Max 100 MB allowed.`);
                         continue;
                     }
 
-                    const fileId = 'file_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
-                    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                    const storagePath = `rudra_drive/${state.currentUser}/${fileId}_${safeName}`;
-
-                    progWrap.style.display = 'block';
-                    progFill.style.width = '5%';
-                    statusEl.innerText = `⏳ Uploading (${i + 1}/${files.length}): ${file.name} (${this.formatBytes(file.size)})...`;
+                    this.setUploadProgress(5, `⏳ Processing (${i + 1}/${files.length}): ${file.name}...`);
 
                     try {
-                        let finalUrl = '';
-                        let usedStoragePath = null;
+                        const fileDataUrl = (category === 'image' && file.size > 2 * 1024 * 1024)
+                            ? await this.compressImage(file, 1400)
+                            : await this.readBinaryAsDataUrl(file);
 
-                        try {
-                            // Primary: Upload up to 100 MB directly to Firebase Storage
-                            finalUrl = await this.uploadToFirebaseStorage(file, storagePath, (pct) => {
-                                progFill.style.width = pct + '%';
-                                statusEl.innerText = `⏳ Uploading (${i + 1}/${files.length}): ${file.name} — ${pct}%`;
-                            });
-                            usedStoragePath = storagePath;
-                        } catch (storageErr) {
-                            // Fallback for small files (< 7 MB) if Firebase Storage rules aren't enabled yet
-                            if (file.size <= 7 * 1024 * 1024) {
-                                statusEl.innerText = `⏳ Saving directly to Database (${file.name})...`;
-                                finalUrl = await this.readBinaryAsDataUrl(file);
-                                progFill.style.width = '100%';
-                            } else {
-                                throw new Error('100 MB upload ke liye Firebase Storage rules enable karein (' + storageErr.message + ')');
-                            }
-                        }
-
+                        const fileId = 'file_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
                         const payload = {
                             id: fileId,
                             name: file.name,
                             category: category,
-                            mimeType: file.type || (category === 'apk' ? 'application/vnd.android.package-archive' : 'application/octet-stream'),
-                            sizeBytes: file.size,
-                            fileUrl: finalUrl,
-                            storagePath: usedStoragePath,
+                            mimeType: file.type || 'application/octet-stream',
+                            sizeBytes: file.size || new Blob([fileDataUrl]).size,
                             uploadedAt: Date.now()
                         };
 
-                        await set(ref(db, `cloudFiles/${state.currentUser}/${fileId}`), payload);
+                        await this.saveDataUrlWithChunking(storageDb, state.currentUser, fileId, payload, fileDataUrl, (pct) => {
+                            this.setUploadProgress(pct, `⏳ Uploading (${i + 1}/${files.length}) ${pct}%: ${file.name}...`);
+                        });
+
                         savedCount++;
                     } catch (err) {
                         this.showToast(`❌ Failed (${file.name}): ${err.message}`);
                     }
                 }
 
-                progWrap.style.display = 'none';
-                progFill.style.width = '0%';
-                statusEl.innerText = '';
+                this.setUploadProgress(null);
                 document.getElementById('driveFileInput').value = '';
 
                 if (savedCount > 0) {
-                    this.showToast(`✅ ${savedCount} file(s) uploaded to Cloud!`);
+                    this.showToast(`✅ ${savedCount} file(s) saved to your Personal Firebase!`);
                 }
             },
 
-            // ==================== STATS & RENDERING ====================
+            // ==========================================
+            // STATS, FILTERS & RENDER GRID
+            // ==========================================
             updateStats() {
                 const list = Object.values(state.files || {});
                 const totalBytes = list.reduce((s, f) => s + (Number(f.sizeBytes) || 0), 0);
                 const images = list.filter(f => f.category === 'image').length;
                 const videos = list.filter(f => f.category === 'video').length;
-                const apks = list.filter(f => f.category === 'apk').length;
-                const docs = list.filter(f => f.category === 'doc').length;
+                const docs = list.filter(f => f.category === 'doc' || f.category === 'apk').length;
 
                 document.getElementById('statStorageUsed').innerText = this.formatBytes(totalBytes);
                 document.getElementById('statImagesCount').innerText = images;
                 document.getElementById('statVideosCount').innerText = videos;
-                document.getElementById('statApksCount').innerText = apks;
                 document.getElementById('statDocsCount').innerText = docs;
             },
 
@@ -1394,13 +1725,30 @@
 
             renderFiles() {
                 const grid = document.getElementById('filesGrid');
+
+                if (!storageDb) {
+                    grid.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 50px 20px; background: var(--bg-card); border: 1px dashed rgba(245,158,11,0.45); border-radius: var(--radius-lg); color: var(--text-secondary);">
+                            <i class="fa-solid fa-database gradient-text" style="font-size: 2.8rem; margin-bottom: 12px;"></i>
+                            <h3 style="color: #fff; font-size: 1.05rem; margin-bottom: 6px;">Abhi Koi Personal Storage Firebase Connected Nahi Hai</h3>
+                            <p style="font-size: 0.82rem; max-width: 460px; margin: 0 auto 16px;">
+                                Files, APKs, images, videos aur notes save karne ke liye apna Firebase config add karein.
+                            </p>
+                            <button class="btn-gradient" style="padding: 10px 20px; font-size: 0.85rem;" onclick="app.openFirebaseModal()">
+                                <i class="fa-solid fa-plus"></i> Add My Personal Firebase
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+
                 let list = Object.values(state.files || {}).sort((a, b) => (b.uploadedAt || 0) - (a.uploadedAt || 0));
 
                 if (state.activeCategory !== 'all') {
                     list = list.filter(f => f.category === state.activeCategory);
                 }
                 if (state.searchQuery) {
-                    list = list.filter(f => 
+                    list = list.filter(f =>
                         (f.name || '').toLowerCase().includes(state.searchQuery) ||
                         (f.noteText || '').toLowerCase().includes(state.searchQuery)
                     );
@@ -1410,7 +1758,7 @@
                     grid.innerHTML = `
                         <div style="grid-column: 1/-1; text-align: center; padding: 50px 20px; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); color: var(--text-muted);">
                             <i class="fa-solid fa-box-open" style="font-size: 2.8rem; margin-bottom: 10px; opacity: 0.5;"></i>
-                            <p>Koi file nahi mili. Upar box se APKs, images, videos ya files upload karein!</p>
+                            <p>Is Firebase Vault mein abhi koi file nahi hai. Upar box se upload karein!</p>
                         </div>
                     `;
                     return;
@@ -1421,30 +1769,38 @@
                     let badgeColor = 'var(--accent-blue)';
                     let badgeLabel = 'FILE';
 
-                    if (item.category === 'image') {
-                        previewHtml = `<img src="${item.fileUrl}" alt="${this.escapeHtml(item.name)}" loading="lazy">`;
+                    if (item.category === 'apk') {
+                        if (item.apkIcon) {
+                            previewHtml = `
+                                <img src="${item.apkIcon}" alt="${this.escapeHtml(item.name)}" style="width: 82px; height: 82px; border-radius: 18px; object-fit: cover; border: 2px solid rgba(16,185,129,0.5); box-shadow: 0 6px 16px rgba(0,0,0,0.45);">
+                            `;
+                        } else {
+                            previewHtml = `
+                                <div style="text-align: center;">
+                                    <i class="fa-brands fa-android" style="font-size: 3rem; color: var(--accent-green);"></i>
+                                    <div style="font-size: 0.72rem; font-weight: 800; color: var(--text-secondary); margin-top: 6px;">.APK</div>
+                                </div>
+                            `;
+                        }
+                        badgeColor = 'var(--accent-green)';
+                        badgeLabel = 'APK';
+                    } else if (item.category === 'image') {
+                        previewHtml = item.isChunked
+                            ? `<div style="text-align:center;"><i class="fa-solid fa-image" style="font-size:2.6rem; color:var(--accent-purple);"></i><div style="font-size:0.7rem; color:var(--text-secondary); margin-top:4px;">HD Image</div></div>`
+                            : `<img src="${item.fileUrl}" alt="${this.escapeHtml(item.name)}" loading="lazy">`;
                         badgeColor = 'var(--accent-purple)';
                         badgeLabel = 'IMAGE';
                     } else if (item.category === 'video') {
-                        previewHtml = `
-                            <video src="${item.fileUrl}" muted preload="metadata"></video>
-                            <div style="position: absolute; width: 42px; height: 42px; border-radius: 50%; background: rgba(168,85,247,0.88); display: flex; align-items: center; justify-content: center; color: #fff;">
-                                <i class="fa-solid fa-play"></i>
-                            </div>
-                        `;
+                        previewHtml = item.isChunked
+                            ? `<div style="text-align:center;"><i class="fa-solid fa-film" style="font-size:2.6rem; color:var(--accent-gold);"></i><div style="font-size:0.7rem; color:var(--text-secondary); margin-top:4px;">Video Clip</div></div>`
+                            : `
+                                <video src="${item.fileUrl}" muted preload="metadata"></video>
+                                <div style="position: absolute; width: 42px; height: 42px; border-radius: 50%; background: rgba(168,85,247,0.88); display: flex; align-items: center; justify-content: center; color: #fff;">
+                                    <i class="fa-solid fa-play"></i>
+                                </div>
+                              `;
                         badgeColor = 'var(--accent-gold)';
                         badgeLabel = 'VIDEO';
-                    } else if (item.category === 'apk') {
-                        previewHtml = `
-                            <div style="text-align: center;">
-                                <div style="width: 58px; height: 58px; border-radius: 16px; background: rgba(61, 220, 132, 0.14); border: 1px solid rgba(61, 220, 132, 0.4); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
-                                    <i class="fa-brands fa-android" style="font-size: 2.2rem; color: var(--accent-android);"></i>
-                                </div>
-                                <div style="font-size: 0.72rem; font-weight: 800; color: var(--accent-android); margin-top: 8px;">ANDROID APP</div>
-                            </div>
-                        `;
-                        badgeColor = 'var(--accent-android)';
-                        badgeLabel = 'APK';
                     } else if (item.category === 'note') {
                         previewHtml = `<div class="note-thumb-preview">${this.escapeHtml(item.noteText || '')}</div>`;
                         badgeColor = 'var(--accent-green)';
@@ -1461,8 +1817,6 @@
                     }
 
                     const isSelected = state.selectedIds.has(item.id);
-                    const sharedBadge = item.shareId ? `<span class="badge-shared"><i class="fa-solid fa-link"></i> Shared</span>` : '';
-
                     return `
                         <div class="file-card ${isSelected ? 'selected' : ''}" id="card_${item.id}">
                             <div class="file-thumb" onclick="app.openPreview('${item.id}')">
@@ -1471,7 +1825,6 @@
                                     onclick="event.stopPropagation(); app.toggleSelect('${item.id}')">
                                 ${previewHtml}
                                 <span class="badge-type" style="color: ${badgeColor};">${badgeLabel}</span>
-                                ${sharedBadge}
                                 <span class="badge-size">${this.formatBytes(item.sizeBytes)}</span>
                             </div>
                             <div class="file-info">
@@ -1483,7 +1836,7 @@
                                     <button class="btn-gradient" style="flex: 1; padding: 7px 6px; font-size: 0.74rem; border-radius: 9px;" onclick="app.downloadFile('${item.id}')">
                                         <i class="fa-solid fa-download"></i> Download
                                     </button>
-                                    <button class="btn-glass" style="padding: 7px 9px; font-size: 0.75rem; border-radius: 9px; color: var(--accent-green);" title="Share Public Link" onclick="app.openShareModal('${item.id}')">
+                                    <button class="btn-glass" style="padding: 7px 9px; font-size: 0.75rem; border-radius: 9px; color: var(--accent-blue);" title="Copy Share Link" onclick="app.shareFile('${item.id}')">
                                         <i class="fa-solid fa-share-nodes"></i>
                                     </button>
                                     <button class="btn-glass" style="padding: 7px 9px; font-size: 0.75rem; border-radius: 9px; color: var(--accent-red);" title="Delete" onclick="app.deleteFile('${item.id}')">
@@ -1496,38 +1849,38 @@
                 }).join('');
             },
 
-            // ==================== PREVIEW & DOWNLOAD ====================
-            openPreview(fileId) {
+            // ==========================================
+            // PREVIEW, DOWNLOAD & DELETE
+            // ==========================================
+            async openPreview(fileId) {
                 const item = state.files[fileId];
-                if (!item) return;
+                if (!item || !storageDb) return;
 
                 document.getElementById('previewFileName').innerText = item.name;
                 document.getElementById('previewFileMeta').innerText = `${this.formatBytes(item.sizeBytes)} • Saved on ${new Date(item.uploadedAt).toLocaleString()}`;
                 document.getElementById('previewDownloadBtn').onclick = () => this.downloadFile(fileId);
-                document.getElementById('previewShareBtn').onclick = () => {
-                    this.closePreview();
-                    this.openShareModal(fileId);
-                };
+                document.getElementById('previewShareBtn').onclick = () => this.shareFile(fileId);
 
                 const box = document.getElementById('previewMediaBox');
-                if (item.category === 'image') {
-                    box.innerHTML = `<img src="${item.fileUrl}" style="max-width: 100%; max-height: 68vh; border-radius: 10px;">`;
-                } else if (item.category === 'video') {
-                    box.innerHTML = `<video src="${item.fileUrl}" controls autoplay style="max-width: 100%; max-height: 68vh; border-radius: 10px;"></video>`;
-                } else if (item.category === 'apk') {
+                box.innerHTML = `<div style="padding: 30px;"><i class="fa-solid fa-spinner fa-spin gradient-text" style="font-size: 2rem;"></i><p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 8px;">Loading preview...</p></div>`;
+                this.openModal('previewModal');
+
+                if (item.category === 'apk') {
+                    const iconHtml = item.apkIcon
+                        ? `<img src="${item.apkIcon}" style="width: 96px; height: 96px; border-radius: 22px; object-fit: cover; margin-bottom: 12px; border: 2px solid var(--accent-green);">`
+                        : `<i class="fa-brands fa-android" style="font-size: 3.8rem; color: var(--accent-green); margin-bottom: 12px;"></i>`;
                     box.innerHTML = `
-                        <div style="padding: 30px;">
-                            <i class="fa-brands fa-android" style="font-size: 4rem; color: var(--accent-android); margin-bottom: 12px;"></i>
+                        <div style="padding: 24px;">
+                            ${iconHtml}
                             <div style="font-size: 1rem; font-weight: 800;">${this.escapeHtml(item.name)}</div>
-                            <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 8px;">
-                                Android Application Package (${this.formatBytes(item.sizeBytes)}).<br>
-                                Download karne ke liye upar <strong>Download</strong> dabayein ya <strong>Share</strong> se link bhejein.
-                            </p>
+                            <div style="font-size: 0.8rem; color: var(--accent-gold); margin-top: 4px;">Size: ${this.formatBytes(item.sizeBytes)}</div>
+                            <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 8px;">Share Link par click karke aap is APK ka direct download link copy kar sakte hain.</p>
                         </div>
                     `;
-                } else if (item.mimeType === 'application/pdf') {
-                    box.innerHTML = `<iframe src="${item.fileUrl}" style="width: 100%; height: 65vh; border: none; border-radius: 8px;"></iframe>`;
-                } else if (item.category === 'note') {
+                    return;
+                }
+
+                if (item.category === 'note') {
                     box.innerHTML = `
                         <div style="width: 100%; text-align: left;">
                             <div style="display: flex; gap: 8px; margin-bottom: 12px; justify-content: flex-end;">
@@ -1541,8 +1894,19 @@
                             <pre style="white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 0.92rem; line-height: 1.6; color: #f8fafc; background: rgba(255,255,255,0.03); padding: 14px; border-radius: 10px; max-height: 55vh; overflow-y: auto;">${this.escapeHtml(item.noteText || '')}</pre>
                         </div>
                     `;
+                    return;
+                }
+
+                const resolvedUrl = await this.assembleFileDataUrl(storageDb, state.currentUser, item);
+
+                if (item.category === 'image') {
+                    box.innerHTML = `<img src="${resolvedUrl}" style="max-width: 100%; max-height: 68vh; border-radius: 10px;">`;
+                } else if (item.category === 'video') {
+                    box.innerHTML = `<video src="${resolvedUrl}" controls autoplay style="max-width: 100%; max-height: 68vh; border-radius: 10px;"></video>`;
+                } else if (item.mimeType === 'application/pdf') {
+                    box.innerHTML = `<iframe src="${resolvedUrl}" style="width: 100%; height: 65vh; border: none; border-radius: 8px;"></iframe>`;
                 } else if (item.mimeType && item.mimeType.startsWith('audio/')) {
-                    box.innerHTML = `<audio src="${item.fileUrl}" controls autoplay style="width: 100%;"></audio>`;
+                    box.innerHTML = `<audio src="${resolvedUrl}" controls autoplay style="width: 100%;"></audio>`;
                 } else {
                     box.innerHTML = `
                         <div style="padding: 30px;">
@@ -1552,8 +1916,6 @@
                         </div>
                     `;
                 }
-
-                this.openModal('previewModal');
             },
 
             closePreview() {
@@ -1561,72 +1923,43 @@
                 this.closeModal('previewModal');
             },
 
-            downloadFile(fileId) {
+            async downloadFile(fileId) {
                 const item = state.files[fileId];
-                if (!item) return;
-                this.triggerDirectDownload(item);
-            },
+                if (!item || !storageDb) return;
 
-            async triggerDirectDownload(item) {
+                this.showToast(`⏳ Preparing "${item.name}"...`);
+                const resolvedUrl = await this.assembleFileDataUrl(storageDb, state.currentUser, item);
+
+                const a = document.createElement('a');
+                a.href = resolvedUrl;
+                a.download = item.name || 'file_download';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
                 this.showToast(`⬇️ Downloading "${item.name}"...`);
-
-                // Data URLs can be downloaded directly
-                if (item.fileUrl.startsWith('data:')) {
-                    const a = document.createElement('a');
-                    a.href = item.fileUrl;
-                    a.download = item.name || 'file_download';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    return;
-                }
-
-                // Force direct download for Firebase Storage URLs
-                try {
-                    const response = await fetch(item.fileUrl);
-                    const blob = await response.blob();
-                    const blobUrl = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = blobUrl;
-                    a.download = item.name || 'file_download';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-                } catch (e) {
-                    const a = document.createElement('a');
-                    a.href = item.fileUrl;
-                    a.download = item.name || 'file_download';
-                    a.target = '_blank';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                }
             },
 
             async deleteFile(fileId) {
                 const item = state.files[fileId];
-                if (!item || !state.currentUser) return;
+                if (!item || !state.currentUser || !storageDb) return;
 
-                if (confirm(`Delete "${item.name}" permanently from Cloud?`)) {
-                    try {
-                        if (item.storagePath) {
-                            await deleteObject(sRef(storage, item.storagePath)).catch(() => {});
-                        }
-                        if (item.shareId) {
-                            await remove(ref(db, `publicShares/${item.shareId}`)).catch(() => {});
-                        }
-                        await remove(ref(db, `cloudFiles/${state.currentUser}/${fileId}`));
-                        state.selectedIds.delete(fileId);
-                        this.updateBulkToolbar();
-                        this.showToast('🗑️ File deleted!');
-                    } catch (err) {
-                        this.showToast('❌ Error: ' + err.message);
+                if (confirm(`Delete "${item.name}" permanently from this Firebase Vault?`)) {
+                    await remove(ref(storageDb, `cloudFiles/${state.currentUser}/${fileId}`));
+                    if (item.isChunked) {
+                        await remove(ref(storageDb, `cloudFileChunks/${state.currentUser}/${fileId}`));
                     }
+                    if (item.shareId) {
+                        await remove(ref(masterDb, `sharedLinks/${item.shareId}`));
+                    }
+                    state.selectedIds.delete(fileId);
+                    this.updateBulkToolbar();
+                    this.showToast('🗑️ File deleted!');
                 }
             },
 
-            // ==================== MULTI-SELECT BULK ACTIONS ====================
+            // ==========================================
+            // MULTI-SELECT & MOVE TO ANOTHER FIREBASE VAULT
+            // ==========================================
             toggleSelect(fileId) {
                 if (state.selectedIds.has(fileId)) {
                     state.selectedIds.delete(fileId);
@@ -1643,7 +1976,7 @@
                     list = list.filter(f => f.category === state.activeCategory);
                 }
                 if (state.searchQuery) {
-                    list = list.filter(f => 
+                    list = list.filter(f =>
                         (f.name || '').toLowerCase().includes(state.searchQuery) ||
                         (f.noteText || '').toLowerCase().includes(state.searchQuery)
                     );
@@ -1671,15 +2004,116 @@
                 }
             },
 
-            async downloadSelected() {
+            openMoveVaultModal() {
                 const ids = Array.from(state.selectedIds);
                 if (!ids.length) return;
+
+                const otherVaults = Object.values(state.vaults || {}).filter(v => v.id !== state.activeVaultId);
+                if (otherVaults.length === 0) {
+                    this.showToast('⚠️ Transfer karne ke liye kam se kam 1 aur Firebase Vault add karein.');
+                    this.openFirebaseModal();
+                    return;
+                }
+
+                document.getElementById('moveSelectedCount').innerText = ids.length;
+                document.getElementById('moveStatusMsg').innerText = '';
+                document.getElementById('targetVaultSelect').innerHTML = otherVaults.map(v =>
+                    `<option value="${v.id}">${this.escapeHtml(v.serverName || v.projectId)} (${this.escapeHtml(v.projectId)})</option>`
+                ).join('');
+
+                this.openModal('moveVaultModal');
+            },
+
+            async executeMoveToVault() {
+                const ids = Array.from(state.selectedIds);
+                const targetVaultId = document.getElementById('targetVaultSelect').value;
+                const deleteFromSource = document.getElementById('deleteFromSourceCheck').checked;
+                const targetVault = state.vaults[targetVaultId];
+
+                if (!ids.length || !targetVault || !storageDb || !state.currentUser) return;
+
+                const btn = document.getElementById('confirmMoveBtn');
+                const statusEl = document.getElementById('moveStatusMsg');
+                btn.disabled = true;
+
+                let targetApp = null;
+                try {
+                    targetApp = initializeApp({
+                        apiKey: targetVault.apiKey,
+                        authDomain: targetVault.authDomain || '',
+                        databaseURL: targetVault.databaseURL,
+                        projectId: targetVault.projectId,
+                        storageBucket: targetVault.storageBucket || '',
+                        messagingSenderId: targetVault.messagingSenderId || '',
+                        appId: targetVault.appId || ''
+                    }, 'moveTargetVault_' + Date.now());
+
+                    const targetDb = getDatabase(targetApp);
+
+                    for (let i = 0; i < ids.length; i++) {
+                        const fileId = ids[i];
+                        const item = state.files[fileId];
+                        if (!item) continue;
+
+                        statusEl.innerText = `⏳ Transferring (${i + 1}/${ids.length}): ${item.name}...`;
+
+                        const fullDataUrl = await this.assembleFileDataUrl(storageDb, state.currentUser, item);
+                        const clonedMeta = { ...item };
+
+                        await this.saveDataUrlWithChunking(targetDb, state.currentUser, fileId, clonedMeta, fullDataUrl);
+
+                        // Agar file ka share link bana hai toh uska vaultConfig bhi update karein
+                        if (item.shareId) {
+                            await update(ref(masterDb, `sharedLinks/${item.shareId}`), {
+                                vaultConfig: {
+                                    apiKey: targetVault.apiKey,
+                                    authDomain: targetVault.authDomain || '',
+                                    databaseURL: targetVault.databaseURL,
+                                    projectId: targetVault.projectId,
+                                    storageBucket: targetVault.storageBucket || '',
+                                    messagingSenderId: targetVault.messagingSenderId || '',
+                                    appId: targetVault.appId || ''
+                                }
+                            });
+                        }
+
+                        if (deleteFromSource) {
+                            await remove(ref(storageDb, `cloudFiles/${state.currentUser}/${fileId}`));
+                            if (item.isChunked) {
+                                await remove(ref(storageDb, `cloudFileChunks/${state.currentUser}/${fileId}`));
+                            }
+                        }
+                    }
+
+                    state.selectedIds.clear();
+                    this.updateBulkToolbar();
+                    this.closeModal('moveVaultModal');
+                    this.showToast(`✅ ${ids.length} file(s) "${targetVault.serverName || targetVault.projectId}" mein transfer ho gayi!`);
+                } catch (err) {
+                    statusEl.innerText = '❌ Error: ' + err.message;
+                } finally {
+                    btn.disabled = false;
+                    if (targetApp) {
+                        try { await deleteApp(targetApp); } catch (e) {}
+                    }
+                }
+            },
+
+            async downloadSelected() {
+                const ids = Array.from(state.selectedIds);
+                if (!ids.length || !storageDb) return;
                 this.showToast(`⬇️ ${ids.length} files download ho rahi hain...`);
 
                 for (let i = 0; i < ids.length; i++) {
                     const item = state.files[ids[i]];
                     if (item) {
-                        await this.triggerDirectDownload(item);
+                        const resolvedUrl = await this.assembleFileDataUrl(storageDb, state.currentUser, item);
+                        const a = document.createElement('a');
+                        a.href = resolvedUrl;
+                        a.download = item.name || `file_${i + 1}`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
                         await new Promise(r => setTimeout(r, 400));
                     }
                 }
@@ -1687,21 +2121,19 @@
 
             async deleteSelected() {
                 const ids = Array.from(state.selectedIds);
-                if (!ids.length || !state.currentUser) return;
+                if (!ids.length || !state.currentUser || !storageDb) return;
 
                 if (confirm(`Kya aap selected ${ids.length} files ko permanently delete karna chahte hain?`)) {
-                    const updates = {};
                     for (const id of ids) {
                         const item = state.files[id];
-                        if (item && item.storagePath) {
-                            await deleteObject(sRef(storage, item.storagePath)).catch(() => {});
+                        await remove(ref(storageDb, `cloudFiles/${state.currentUser}/${id}`));
+                        if (item && item.isChunked) {
+                            await remove(ref(storageDb, `cloudFileChunks/${state.currentUser}/${id}`));
                         }
                         if (item && item.shareId) {
-                            updates[`publicShares/${item.shareId}`] = null;
+                            await remove(ref(masterDb, `sharedLinks/${item.shareId}`));
                         }
-                        updates[`cloudFiles/${state.currentUser}/${id}`] = null;
                     }
-                    await update(ref(db), updates);
                     state.selectedIds.clear();
                     this.updateBulkToolbar();
                     this.showToast(`🗑️ ${ids.length} files deleted!`);
@@ -1712,8 +2144,16 @@
                 return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             },
 
-            // ==================== NOTEPAD ====================
+            // ==========================================
+            // NOTEPAD
+            // ==========================================
             openNoteEditor(fileId = null) {
+                if (!storageDb) {
+                    this.showToast('⚠️ Note save karne ke liye pehle apna personal Firebase add karein!');
+                    this.openFirebaseModal();
+                    return;
+                }
+
                 if (fileId && state.files[fileId]) {
                     const item = state.files[fileId];
                     document.getElementById('noteModalTitle').innerHTML = `<i class="fa-solid fa-pen gradient-text"></i> Edit Note`;
@@ -1731,6 +2171,12 @@
 
             async saveNote() {
                 if (!state.currentUser) return;
+                if (!storageDb) {
+                    this.showToast('⚠️ Note save karne ke liye pehle apna Firebase add karein!');
+                    this.openFirebaseModal();
+                    return;
+                }
+
                 const editId = document.getElementById('editNoteId').value;
                 const rawTitle = document.getElementById('noteTitleInp').value.trim();
                 const content = document.getElementById('noteContentInp').value;
@@ -1740,7 +2186,6 @@
                 const fileName = rawTitle.endsWith('.txt') ? rawTitle : `${rawTitle}.txt`;
                 const textDataUrl = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
                 const fileId = editId || ('note_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6));
-                const existingShareId = editId && state.files[editId] ? state.files[editId].shareId : null;
 
                 const payload = {
                     id: fileId,
@@ -1750,22 +2195,14 @@
                     noteText: content,
                     sizeBytes: new Blob([content]).size,
                     fileUrl: textDataUrl,
-                    shareId: existingShareId || null,
+                    isChunked: false,
                     uploadedAt: Date.now()
                 };
 
                 try {
-                    await set(ref(db, `cloudFiles/${state.currentUser}/${fileId}`), payload);
-                    if (existingShareId) {
-                        await update(ref(db, `publicShares/${existingShareId}`), {
-                            name: fileName,
-                            noteText: content,
-                            fileUrl: textDataUrl,
-                            sizeBytes: payload.sizeBytes
-                        });
-                    }
+                    await set(ref(storageDb, `cloudFiles/${state.currentUser}/${fileId}`), payload);
                     this.closeModal('noteModal');
-                    this.showToast(editId ? '✅ Note updated!' : '📝 Note saved to Cloud!');
+                    this.showToast(editId ? '✅ Note updated!' : '📝 Note saved to your Personal Firebase!');
                 } catch (err) {
                     this.showToast('❌ Error saving note: ' + err.message);
                 }
@@ -1779,44 +2216,25 @@
                 });
             },
 
-            // ==================== FIREBASE SERVER SWITCHER ====================
-            getSavedFirebaseHistory() {
-                let history = [];
-                try {
-                    const raw = localStorage.getItem('rudra_firebase_history');
-                    if (raw) history = JSON.parse(raw);
-                } catch (e) {}
-
-                if (!history.some(item => item.projectId === DEFAULT_FIREBASE_CONFIG.projectId)) {
-                    history.unshift({
-                        serverName: 'Default Server (Saurabh Admin)',
-                        ...DEFAULT_FIREBASE_CONFIG,
-                        lastUsed: Date.now()
-                    });
-                    localStorage.setItem('rudra_firebase_history', JSON.stringify(history));
-                }
-
-                if (activeFirebaseConfig && activeFirebaseConfig.projectId) {
-                    if (!history.some(item => item.projectId === activeFirebaseConfig.projectId)) {
-                        history.push({
-                            serverName: activeFirebaseConfig.serverName || activeFirebaseConfig.projectId,
-                            ...activeFirebaseConfig,
-                            lastUsed: Date.now()
-                        });
-                        localStorage.setItem('rudra_firebase_history', JSON.stringify(history));
-                    }
-                }
-                return history;
-            },
-
+            // ==========================================
+            // PERSONAL FIREBASE VAULTS MANAGEMENT
+            // ==========================================
             renderFirebaseHistory() {
                 const container = document.getElementById('firebaseHistoryList');
                 if (!container) return;
-                const history = this.getSavedFirebaseHistory();
+                const vaultList = Object.values(state.vaults || {});
 
-                container.innerHTML = history.map((item, idx) => {
-                    const isActive = item.projectId === activeFirebaseConfig.projectId && item.databaseURL === activeFirebaseConfig.databaseURL;
-                    const isDefault = item.projectId === DEFAULT_FIREBASE_CONFIG.projectId;
+                if (vaultList.length === 0) {
+                    container.innerHTML = `
+                        <div style="padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px dashed var(--border-glass); font-size: 0.78rem; color: var(--text-muted); text-align: center;">
+                            Abhi tak koi personal Firebase add nahi kiya gaya hai. Neeche form se apna Firebase add karein.
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = vaultList.map((item) => {
+                    const isActive = item.id === state.activeVaultId;
                     const title = this.escapeHtml(item.serverName || item.projectId);
 
                     return `
@@ -1826,59 +2244,44 @@
                                     ${isActive ? '🟢' : '⚪'} ${title}
                                 </div>
                                 <div style="font-size: 0.7rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                    ID: ${this.escapeHtml(item.projectId)}
+                                    Project ID: ${this.escapeHtml(item.projectId)}
                                 </div>
                             </div>
                             <div style="display: flex; gap: 6px; flex-shrink: 0;">
                                 ${isActive 
                                     ? `<span style="font-size: 0.72rem; font-weight: 800; color: var(--accent-green); padding: 5px 10px; background: rgba(16,185,129,0.15); border-radius: 8px;">Connected</span>`
-                                    : `<button type="button" class="btn-gradient" style="padding: 6px 12px; font-size: 0.74rem; border-radius: 8px;" onclick="app.switchFirebaseServer(${idx})">
+                                    : `<button type="button" class="btn-gradient" style="padding: 6px 12px; font-size: 0.74rem; border-radius: 8px;" onclick="app.switchFirebaseServer('${item.id}')">
                                         <i class="fa-solid fa-bolt"></i> Switch
                                        </button>`
                                 }
-                                ${!isDefault ? `
-                                    <button type="button" class="btn-glass" style="padding: 6px 9px; font-size: 0.74rem; border-radius: 8px; color: var(--accent-red);" title="Remove" onclick="app.deleteFirebaseFromHistory(${idx})">
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
-                                ` : ''}
+                                <button type="button" class="btn-glass" style="padding: 6px 9px; font-size: 0.74rem; border-radius: 8px; color: var(--accent-red);" title="Remove Vault" onclick="app.deleteFirebaseFromHistory('${item.id}')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
                             </div>
                         </div>
                     `;
                 }).join('');
             },
 
-            switchFirebaseServer(index) {
-                const history = this.getSavedFirebaseHistory();
-                const target = history[index];
+            async switchFirebaseServer(vaultId) {
+                const target = state.vaults[vaultId];
                 if (!target) return;
-
-                target.lastUsed = Date.now();
-                localStorage.setItem('rudra_firebase_history', JSON.stringify(history));
-                localStorage.setItem('rudra_custom_firebase_config', JSON.stringify(target));
-                localStorage.removeItem('rudra_drive_username');
-
-                this.showToast(`⚡ Switching to "${target.serverName || target.projectId}"...`);
-                setTimeout(() => location.reload(), 700);
+                this.closeModal('firebaseModal');
+                this.showToast(`⚡ Switched to "${target.serverName || target.projectId}"!`);
+                await this.connectStorageVault(vaultId, true);
             },
 
-            deleteFirebaseFromHistory(index) {
-                const history = this.getSavedFirebaseHistory();
-                const target = history[index];
-                if (!target) return;
+            async deleteFirebaseFromHistory(vaultId) {
+                const target = state.vaults[vaultId];
+                if (!target || !state.currentUser) return;
 
-                if (confirm(`"${target.serverName || target.projectId}" ko saved history se hatayein?`)) {
-                    const wasActive = target.projectId === activeFirebaseConfig.projectId;
-                    history.splice(index, 1);
-                    localStorage.setItem('rudra_firebase_history', JSON.stringify(history));
-
-                    if (wasActive) {
-                        localStorage.removeItem('rudra_custom_firebase_config');
-                        localStorage.removeItem('rudra_drive_username');
-                        location.reload();
-                    } else {
-                        this.renderFirebaseHistory();
-                        this.showToast('🗑️ Server removed from history.');
+                if (confirm(`"${target.serverName || target.projectId}" ko aapke account ke saved vaults se hatayein?`)) {
+                    await remove(ref(masterDb, `cloudUsers/${state.currentUser}/storageVaults/${vaultId}`));
+                    if (state.activeVaultId === vaultId) {
+                        const remainingKeys = Object.keys(state.vaults).filter(k => k !== vaultId);
+                        await this.connectStorageVault(remainingKeys[0] || null, true);
                     }
+                    this.showToast('🗑️ Storage Vault removed from your account.');
                 }
             },
 
@@ -1920,20 +2323,23 @@
                 }
             },
 
-            saveFirebaseConfig() {
+            async saveFirebaseConfig() {
+                if (!state.currentUser) return;
                 const projectId = document.getElementById('fbProjectId').value.trim();
                 const serverName = document.getElementById('fbServerName').value.trim() || projectId;
+                const vaultId = 'vault_' + projectId.replace(/[^a-zA-Z0-9_-]/g, '_');
 
                 const newConfig = {
+                    id: vaultId,
                     serverName: serverName,
                     apiKey: document.getElementById('fbApiKey').value.trim(),
                     databaseURL: document.getElementById('fbDatabaseURL').value.trim(),
                     projectId: projectId,
                     authDomain: document.getElementById('fbAuthDomain').value.trim(),
-                    storageBucket: document.getElementById('fbStorageBucket').value.trim() || `${projectId}.firebasestorage.app`,
+                    storageBucket: document.getElementById('fbStorageBucket').value.trim(),
                     messagingSenderId: document.getElementById('fbSenderId').value.trim(),
                     appId: document.getElementById('fbAppId').value.trim(),
-                    lastUsed: Date.now()
+                    addedAt: Date.now()
                 };
 
                 if (!newConfig.apiKey || !newConfig.databaseURL || !newConfig.projectId) {
@@ -1941,20 +2347,16 @@
                     return;
                 }
 
-                const history = this.getSavedFirebaseHistory();
-                const existingIdx = history.findIndex(item => item.projectId === newConfig.projectId);
-                if (existingIdx !== -1) {
-                    history[existingIdx] = newConfig;
-                } else {
-                    history.push(newConfig);
+                try {
+                    await set(ref(masterDb, `cloudUsers/${state.currentUser}/storageVaults/${vaultId}`), newConfig);
+                    state.vaults[vaultId] = newConfig;
+
+                    this.closeModal('firebaseModal');
+                    this.showToast(`✅ "${serverName}" Saved & Connected!`);
+                    await this.connectStorageVault(vaultId, true);
+                } catch (err) {
+                    this.showToast('❌ Error saving vault: ' + err.message);
                 }
-
-                localStorage.setItem('rudra_firebase_history', JSON.stringify(history));
-                localStorage.setItem('rudra_custom_firebase_config', JSON.stringify(newConfig));
-                localStorage.removeItem('rudra_drive_username');
-
-                this.showToast(`✅ "${serverName}" Saved & Connecting...`);
-                setTimeout(() => location.reload(), 800);
             },
 
             openModal(id) {
@@ -1975,7 +2377,7 @@
                     toast.style.opacity = '0';
                     toast.style.transform = 'translateY(10px)';
                     setTimeout(() => toast.remove(), 300);
-                }, 3200);
+                }, 3000);
             }
         };
 
@@ -1983,4 +2385,4 @@
         window.addEventListener('DOMContentLoaded', () => app.init());
     </script>
 </body>
-                    </html>
+    </html>
