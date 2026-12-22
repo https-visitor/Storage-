@@ -238,7 +238,7 @@
         .main-container {
             max-width: 1300px;
             margin: 22px auto;
-            padding: 0 20px 60px;
+            padding: 0 20px 90px;
         }
 
         /* Active Vault Banner */
@@ -338,11 +338,11 @@
             grid-template-columns: repeat(2, 1fr);
             gap: 14px;
         }
-        @media(min-width: 768px) {
+        @media(min-width: 500px) {
             .files-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; }
         }
-        @media(min-width: 1024px) {
-            .files-grid { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        @media(min-width: 500px) {
+            .files-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
         }
 
         .file-card {
@@ -353,16 +353,45 @@
             display: flex;
             flex-direction: column;
             transition: var(--transition);
+            user-select: none;
+            -webkit-user-select: none;
+            position: relative;
         }
         .file-card:hover {
-            transform: translateY(-4px);
+            transform: translateY(-3px);
             border-color: var(--border-glass-glow);
             box-shadow: var(--shadow-glow);
         }
+        .file-card.selected {
+            border: 2px solid var(--accent-purple);
+            background: rgba(168, 85, 247, 0.14);
+            transform: scale(0.98);
+            box-shadow: 0 0 22px rgba(168, 85, 247, 0.35);
+        }
+        .select-indicator {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            color: #fff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.55);
+        }
+        .file-card.selected .select-indicator {
+            display: flex;
+        }
+
         .file-thumb {
             position: relative;
             width: 100%;
-            height: 165px;
+            height: 170px;
             background: #070b14;
             display: flex;
             align-items: center;
@@ -375,6 +404,7 @@
             height: 100%;
             object-fit: cover;
             transition: transform 0.35s ease;
+            pointer-events: none;
         }
         .file-card:hover .file-thumb img {
             transform: scale(1.04);
@@ -403,21 +433,62 @@
             border-radius: 99px;
         }
         .file-info {
-            padding: 12px;
+            padding: 10px 12px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 4px;
             flex: 1;
+            cursor: pointer;
         }
         .file-title {
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             font-weight: 700;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            cursor: pointer;
         }
-        .file-title:hover { color: var(--accent-purple); }
+        .file-card:hover .file-title { color: var(--accent-purple); }
+
+        /* Clean Floating Action Bar on Long Press (Mobile + Desktop Fit) */
+        .bulk-toolbar {
+            position: fixed;
+            bottom: 14px;
+            left: 12px;
+            right: 12px;
+            margin: 0 auto;
+            max-width: 640px;
+            z-index: 900;
+            display: none;
+            flex-direction: column;
+            background: rgba(15, 23, 42, 0.97);
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--accent-purple);
+            padding: 12px;
+            border-radius: 18px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+            gap: 10px;
+            box-sizing: border-box;
+        }
+        .bulk-toolbar.active {
+            display: flex;
+        }
+        .bulk-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+        @media (min-width: 600px) {
+            .bulk-actions-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        .bulk-actions-grid button {
+            width: 100%;
+            padding: 9px 8px !important;
+            font-size: 0.76rem !important;
+            white-space: nowrap;
+        }
 
         /* Modal */
         .modal {
@@ -454,7 +525,7 @@
         /* Toast */
         #toastContainer {
             position: fixed;
-            bottom: 24px;
+            bottom: 85px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 9999;
@@ -480,38 +551,6 @@
         @keyframes slideUp {
             from { opacity: 0; transform: translateY(16px); }
             to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Multi-Select Checkbox & Bulk Action Bar */
-        .select-checkbox {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            width: 22px;
-            height: 22px;
-            z-index: 10;
-            cursor: pointer;
-            accent-color: var(--accent-purple);
-            transform: scale(1.15);
-        }
-        .file-card.selected {
-            border: 2px solid var(--accent-purple);
-            box-shadow: 0 0 18px rgba(168, 85, 247, 0.35);
-        }
-        .bulk-toolbar {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            background: rgba(168, 85, 247, 0.14);
-            border: 1px solid var(--accent-purple);
-            padding: 10px 16px;
-            border-radius: var(--radius-md);
-            margin-bottom: 16px;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .bulk-toolbar.active {
-            display: flex;
         }
 
         /* Notepad Preview Style */
@@ -674,7 +713,7 @@
                             <i class="fa-solid fa-cloud-arrow-up gradient-text"></i> Upload Files, APKs or Write Notes
                         </h3>
                         <p style="font-size: 0.78rem; color: var(--text-secondary);">
-                            Max <strong>100 MB</strong> per file • APK ke saath App Image lagane ka option milega
+                            Max <strong>100 MB</strong> per file • Kisi bhi file par <strong>Long Press</strong> karke Select, Share, Switch Firebase ya Delete karein
                         </p>
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -720,29 +759,30 @@
                 </div>
             </div>
 
-            <!-- Bulk Action Toolbar (Select / Select All / Switch Vault / Download / Delete) -->
+            <!-- Clean Floating Action Bar (Screen-Fit 2x2 Mobile / 4x1 Desktop Grid) -->
             <div class="bulk-toolbar" id="bulkToolbar">
-                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
                     <span style="font-size: 0.85rem; font-weight: 800; color: #fff;">
-                        <i class="fa-solid fa-check-double" style="color: var(--accent-purple);"></i>
+                        <i class="fa-solid fa-circle-check" style="color: var(--accent-green);"></i>
                         <span id="selectedCountText">0</span> Selected
                     </span>
-                    <button class="btn-glass" style="padding: 5px 10px; font-size: 0.75rem;" onclick="app.selectAllVisible()">
-                        Select All
-                    </button>
-                    <button class="btn-glass" style="padding: 5px 10px; font-size: 0.75rem;" onclick="app.clearSelection()">
-                        Clear
-                    </button>
+                    <div style="display: flex; gap: 6px;">
+                        <button class="btn-glass" style="padding: 5px 11px; font-size: 0.74rem;" onclick="app.selectAllVisible()">Select All</button>
+                        <button class="btn-glass" style="padding: 5px 11px; font-size: 0.74rem;" onclick="app.clearSelection()">Cancel</button>
+                    </div>
                 </div>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <button class="btn-glass" style="padding: 7px 14px; font-size: 0.78rem; color: var(--accent-gold); border-color: rgba(245,158,11,0.45);" onclick="app.openMoveVaultModal()">
-                        <i class="fa-solid fa-right-left"></i> Move / Switch Firebase Vault
+                <div class="bulk-actions-grid">
+                    <button class="btn-glass" style="color: var(--accent-blue);" onclick="app.shareSelected()">
+                        <i class="fa-solid fa-share-nodes"></i> Share
                     </button>
-                    <button class="btn-gradient" style="padding: 7px 14px; font-size: 0.78rem;" onclick="app.downloadSelected()">
-                        <i class="fa-solid fa-download"></i> Download Selected
+                    <button class="btn-glass" style="color: var(--accent-gold); border-color: rgba(245,158,11,0.45);" onclick="app.openMoveVaultModal()">
+                        <i class="fa-solid fa-right-left"></i> Switch Firebase
                     </button>
-                    <button class="btn-glass" style="padding: 7px 14px; font-size: 0.78rem; color: var(--accent-red); border-color: rgba(239,68,68,0.4);" onclick="app.deleteSelected()">
-                        <i class="fa-solid fa-trash-can"></i> Delete Selected
+                    <button class="btn-gradient" onclick="app.downloadSelected()">
+                        <i class="fa-solid fa-download"></i> Download
+                    </button>
+                    <button class="btn-glass" style="color: var(--accent-red); border-color: rgba(239,68,68,0.4);" onclick="app.deleteSelected()">
+                        <i class="fa-solid fa-trash-can"></i> Delete
                     </button>
                 </div>
             </div>
@@ -794,19 +834,19 @@
         </div>
     </div>
 
-    <!-- MOVE / SWITCH SELECTED FILES TO ANOTHER FIREBASE VAULT MODAL -->
+    <!-- INSTANT SWITCH FIREBASE VAULT MODAL (NO RE-UPLOAD NEEDED) -->
     <div class="modal" id="moveVaultModal" onclick="if(event.target===this) app.closeModal('moveVaultModal')">
         <div class="modal-content" style="max-width: 460px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                 <h3 style="font-size: 1.05rem; font-weight: 800;">
-                    <i class="fa-solid fa-right-left gradient-text"></i> Move Files to Another Firebase Vault
+                    <i class="fa-solid fa-right-left gradient-text"></i> Instant Switch Firebase Vault
                 </h3>
                 <button class="btn-glass" style="padding: 6px 11px;" onclick="app.closeModal('moveVaultModal')">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
-                Selected <strong id="moveSelectedCount" style="color: #fff;">0</strong> file(s) ko kis Firebase Vault mein transfer karna hai?
+                Selected <strong id="moveSelectedCount" style="color: #fff;">0</strong> file(s) bina dubara upload kiye 1 second mein naye Firebase Vault par switch ho jayengi.
             </p>
             <div class="form-group">
                 <label>Target Storage Firebase Vault *</label>
@@ -814,13 +854,13 @@
             </div>
             <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-top: 10px;">
                 <input type="checkbox" id="deleteFromSourceCheck" checked style="width: 17px; height: 17px; accent-color: var(--accent-purple);">
-                <label for="deleteFromSourceCheck" style="margin: 0; cursor: pointer;">Transfer ke baad purane Firebase se delete kar dein (Move)</label>
+                <label for="deleteFromSourceCheck" style="margin: 0; cursor: pointer;">Purane Firebase list se hata dein (Instant Move)</label>
             </div>
             <div id="moveStatusMsg" style="font-size: 0.78rem; color: var(--accent-gold); font-weight: 700; margin-top: 8px;"></div>
             <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
                 <button type="button" class="btn-glass" style="padding: 10px 16px;" onclick="app.closeModal('moveVaultModal')">Cancel</button>
                 <button type="button" id="confirmMoveBtn" class="btn-gradient" style="padding: 10px 18px;" onclick="app.executeMoveToVault()">
-                    <i class="fa-solid fa-paper-plane"></i> Transfer Now
+                    <i class="fa-solid fa-bolt"></i> Switch Now
                 </button>
             </div>
         </div>
@@ -1015,6 +1055,58 @@
         const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB
         const CHUNK_CHAR_SIZE = 750 * 1024; // ~750 KB per chunk for RTDB stability
 
+        // 3. LOCAL PERMANENT CACHE (IndexedDB — Logout ke baad bhi delete nahi hoga)
+        const localCache = {
+            dbPromise: null,
+            open() {
+                if (this.dbPromise) return this.dbPromise;
+                this.dbPromise = new Promise((resolve, reject) => {
+                    const req = indexedDB.open('RudraCloudCacheDB', 1);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains('fileData')) db.createObjectStore('fileData');
+                        if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+                return this.dbPromise;
+            },
+            async set(store, key, value) {
+                try {
+                    const db = await this.open();
+                    return new Promise((resolve) => {
+                        const tx = db.transaction(store, 'readwrite');
+                        tx.objectStore(store).put(value, key);
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    });
+                } catch (e) { return false; }
+            },
+            async get(store, key) {
+                try {
+                    const db = await this.open();
+                    return new Promise((resolve) => {
+                        const tx = db.transaction(store, 'readonly');
+                        const req = tx.objectStore(store).get(key);
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => resolve(null);
+                    });
+                } catch (e) { return null; }
+            },
+            async remove(store, key) {
+                try {
+                    const db = await this.open();
+                    return new Promise((resolve) => {
+                        const tx = db.transaction(store, 'readwrite');
+                        tx.objectStore(store).delete(key);
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    });
+                } catch (e) { return false; }
+            }
+        };
+
         window.state = {
             authMode: 'login',
             currentUser: null,
@@ -1031,8 +1123,10 @@
         };
 
         const app = {
+            pressTimer: null,
+            longPressTriggered: false,
+
             async init() {
-                // Check if opened via Public Share Link (?share=shareId)
                 const params = new URLSearchParams(window.location.search);
                 const shareId = params.get('share');
                 if (shareId) {
@@ -1049,7 +1143,64 @@
             },
 
             // ==========================================
-            // PUBLIC SHARE LINK PAGE (CLEAN, NO LOGIN)
+            // GLITCH-FREE LONG PRESS & SELECTION HANDLERS
+            // ==========================================
+            pressStartX: 0,
+            pressStartY: 0,
+            ignoreNextClickUntil: 0,
+
+            startCardPress(e, fileId) {
+                if (e.type === 'mousedown' && e.button !== 0) return;
+                this.longPressTriggered = false;
+                const pt = e.touches ? e.touches[0] : e;
+                this.pressStartX = pt.clientX;
+                this.pressStartY = pt.clientY;
+
+                clearTimeout(this.pressTimer);
+                this.pressTimer = setTimeout(() => {
+                    this.longPressTriggered = true;
+                    this.ignoreNextClickUntil = Date.now() + 500;
+                    if (navigator.vibrate) navigator.vibrate(40);
+                    this.toggleSelect(fileId);
+                }, 420);
+            },
+
+            moveCardPress(e) {
+                if (!this.pressTimer) return;
+                const pt = e.touches ? e.touches[0] : e;
+                const dx = Math.abs(pt.clientX - this.pressStartX);
+                const dy = Math.abs(pt.clientY - this.pressStartY);
+                if (dx > 12 || dy > 12) {
+                    clearTimeout(this.pressTimer);
+                    this.pressTimer = null;
+                }
+            },
+
+            cancelCardPress() {
+                clearTimeout(this.pressTimer);
+                this.pressTimer = null;
+            },
+
+            handleCardClick(fileId) {
+                if (this.longPressTriggered || Date.now() < this.ignoreNextClickUntil) {
+                    this.longPressTriggered = false;
+                    return;
+                }
+                if (state.selectedIds.size > 0) {
+                    this.toggleSelect(fileId);
+                } else {
+                    this.openPreview(fileId);
+                }
+            },
+
+            shareSelected() {
+                const ids = Array.from(state.selectedIds);
+                if (!ids.length) return;
+                this.shareFile(ids[0]);
+            },
+
+            // ==========================================
+            // PUBLIC SHARE LINK PAGE (DIRECT DOWNLOAD)
             // ==========================================
             async renderPublicSharePage(shareId) {
                 document.getElementById('authView').style.display = 'none';
@@ -1114,7 +1265,8 @@
                 const btn = document.getElementById('publicDownloadBtn');
                 const statusEl = document.getElementById('publicDownloadStatus');
                 btn.disabled = true;
-                statusEl.innerText = 'Preparing download...';
+                btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Downloading...`;
+                statusEl.innerText = 'Starting direct download...';
 
                 let pubApp = null;
                 try {
@@ -1134,7 +1286,6 @@
 
                     if (!fileSnap.exists()) {
                         statusEl.innerText = '❌ File storage mein nahi mili.';
-                        btn.disabled = false;
                         return;
                     }
 
@@ -1143,18 +1294,25 @@
                         statusEl.innerText = `Downloading... ${pct}%`;
                     });
 
+                    // Direct Binary Blob Download
+                    const res = await fetch(fullDataUrl);
+                    const blob = await res.blob();
+                    const blobUrl = URL.createObjectURL(blob);
+
                     const a = document.createElement('a');
-                    a.href = fullDataUrl;
+                    a.href = blobUrl;
                     a.download = fileData.name || shareMeta.name || 'download';
                     document.body.appendChild(a);
                     a.click();
                     document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
 
-                    statusEl.innerText = '✅ Download started!';
+                    statusEl.innerText = '✅ Download Completed!';
                 } catch (err) {
                     statusEl.innerText = '❌ Download failed: ' + err.message;
                 } finally {
                     btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-download"></i> Download File`;
                     if (pubApp) {
                         try { await deleteApp(pubApp); } catch (e) {}
                     }
@@ -1173,25 +1331,25 @@
 
                 try {
                     const shareId = item.shareId || ('sh_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 6));
+                    const targetVaultCfg = item.sourceVaultConfig || {
+                        apiKey: activeVault.apiKey,
+                        authDomain: activeVault.authDomain || '',
+                        databaseURL: activeVault.databaseURL,
+                        projectId: activeVault.projectId,
+                        storageBucket: activeVault.storageBucket || '',
+                        messagingSenderId: activeVault.messagingSenderId || '',
+                        appId: activeVault.appId || ''
+                    };
 
-                    // Save share pointer in Master DB so anyone with link can download without login
                     await set(ref(masterDb, `sharedLinks/${shareId}`), {
                         shareId: shareId,
-                        fileId: item.id,
+                        fileId: item.sourceFileId || item.id,
                         owner: state.currentUser,
                         name: item.name,
                         category: item.category,
                         sizeBytes: item.sizeBytes || 0,
                         apkIcon: item.apkIcon || null,
-                        vaultConfig: {
-                            apiKey: activeVault.apiKey,
-                            authDomain: activeVault.authDomain || '',
-                            databaseURL: activeVault.databaseURL,
-                            projectId: activeVault.projectId,
-                            storageBucket: activeVault.storageBucket || '',
-                            messagingSenderId: activeVault.messagingSenderId || '',
-                            appId: activeVault.appId || ''
-                        },
+                        vaultConfig: targetVaultCfg,
                         createdAt: Date.now()
                     });
 
@@ -1203,7 +1361,7 @@
                     const shareUrl = `${baseUrl}?share=${shareId}`;
 
                     await navigator.clipboard.writeText(shareUrl);
-                    this.showToast('🔗 Share link copied! Bina login koi bhi download kar sakta hai.');
+                    this.showToast('🔗 Share link copied! Click karte hi direct download hoga.');
                 } catch (err) {
                     this.showToast('❌ Share link error: ' + err.message);
                 }
@@ -1376,15 +1534,26 @@
                     });
                 }
 
-                state.activeFileListener = ref(storageDb, `cloudFiles/${state.currentUser}`);
-                onValue(state.activeFileListener, (snapshot) => {
-                    state.files = snapshot.val() || {};
+                const metaKey = `files_${state.currentUser}_${state.activeVaultId}`;
+                const cachedMeta = await localCache.get('meta', metaKey);
+                if (cachedMeta) {
+                    state.files = cachedMeta;
                     this.updateStats();
                     this.updateBulkToolbar();
                     this.renderFiles();
+                }
+
+                state.activeFileListener = ref(storageDb, `cloudFiles/${state.currentUser}`);
+                onValue(state.activeFileListener, (snapshot) => {
+                    state.files = snapshot.val() || {};
+                    localCache.set('meta', metaKey, state.files);
+                    this.updateStats();
+                    this.updateBulkToolbar();
+                    this.renderFiles();
+                    this.autoCacheAllFiles(state.currentUser);
                 }, (error) => {
                     this.showToast('⚠️ Firebase Rules Error: ' + error.message);
-                    state.files = {};
+                    state.files = cachedMeta || {};
                     this.updateStats();
                     this.renderFiles();
                 });
@@ -1510,6 +1679,7 @@
             },
 
             async saveDataUrlWithChunking(dbInstance, username, fileId, payload, fullDataUrl, onProgress) {
+                await localCache.set('fileData', `${username}_${fileId}`, fullDataUrl);
                 if (fullDataUrl.length <= CHUNK_CHAR_SIZE) {
                     payload.isChunked = false;
                     payload.fileUrl = fullDataUrl;
@@ -1535,24 +1705,78 @@
             },
 
             async assembleFileDataUrl(dbInstance, username, item, onProgress) {
-                if (!item.isChunked) {
-                    return item.fileUrl;
+                const cacheKey = `${username}_${item.sourceFileId || item.id}`;
+                const cachedData = await localCache.get('fileData', cacheKey);
+                if (cachedData) {
+                    if (onProgress) onProgress(100);
+                    return cachedData;
                 }
-                const total = item.totalChunks || 0;
-                let assembled = '';
-                for (let c = 0; c < total; c++) {
-                    const snap = await get(ref(dbInstance, `cloudFileChunks/${username}/${item.id}/${c}`));
-                    if (snap.exists()) {
-                        assembled += snap.val();
+
+                let targetDb = dbInstance;
+                let targetFileId = item.id;
+                let sourceVaultApp = null;
+
+                if (item.sourceVaultConfig && item.sourceFileId) {
+                    const vc = item.sourceVaultConfig;
+                    sourceVaultApp = initializeApp({
+                        apiKey: vc.apiKey,
+                        authDomain: vc.authDomain || '',
+                        databaseURL: vc.databaseURL,
+                        projectId: vc.projectId,
+                        storageBucket: vc.storageBucket || '',
+                        messagingSenderId: vc.messagingSenderId || '',
+                        appId: vc.appId || ''
+                    }, 'linkedVaultFetch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+                    targetDb = getDatabase(sourceVaultApp);
+                    targetFileId = item.sourceFileId;
+                }
+
+                try {
+                    let resultUrl = '';
+                    if (!item.isChunked) {
+                        if (item.fileUrl) {
+                            resultUrl = item.fileUrl;
+                        } else {
+                            const snap = await get(ref(targetDb, `cloudFiles/${username}/${targetFileId}`));
+                            resultUrl = snap.exists() ? (snap.val().fileUrl || '') : '';
+                        }
+                    } else {
+                        const total = item.totalChunks || 0;
+                        let assembled = '';
+                        for (let c = 0; c < total; c++) {
+                            const snap = await get(ref(targetDb, `cloudFileChunks/${username}/${targetFileId}/${c}`));
+                            if (snap.exists()) assembled += snap.val();
+                            if (onProgress) onProgress(Math.round(((c + 1) / total) * 100));
+                        }
+                        resultUrl = assembled;
                     }
-                    if (onProgress) {
-                        onProgress(Math.round(((c + 1) / total) * 100));
+
+                    if (resultUrl) {
+                        await localCache.set('fileData', cacheKey, resultUrl);
+                    }
+                    return resultUrl;
+                } finally {
+                    if (sourceVaultApp) {
+                        try { await deleteApp(sourceVaultApp); } catch (e) {}
                     }
                 }
-                return assembled;
             },
 
-            // APK Upload Handler with App Image
+            async autoCacheAllFiles(username) {
+                if (!storageDb || !username) return;
+                const list = Object.values(state.files || {});
+                for (const item of list) {
+                    if (item.category === 'note') continue;
+                    const cacheKey = `${username}_${item.sourceFileId || item.id}`;
+                    const exists = await localCache.get('fileData', cacheKey);
+                    if (!exists) {
+                        try {
+                            await this.assembleFileDataUrl(storageDb, username, item);
+                        } catch (e) {}
+                    }
+                }
+            },
+
             handleApkPick(file) {
                 if (!file) return;
                 if (!storageDb) {
@@ -1641,7 +1865,6 @@
                 const files = Array.from(fileList || []);
                 if (!files.length) return;
 
-                // Agar user ne single APK select kiya hai toh App Image lagane ka modal dikhayein
                 if (files.length === 1 && this.getFileCategory(files[0].type || '', files[0].name) === 'apk') {
                     document.getElementById('driveFileInput').value = '';
                     this.handleApkPick(files[0]);
@@ -1695,7 +1918,7 @@
             },
 
             // ==========================================
-            // STATS, FILTERS & RENDER GRID
+            // STATS, FILTERS & CLEAN RENDER GRID
             // ==========================================
             updateStats() {
                 const list = Object.values(state.files || {});
@@ -1770,35 +1993,22 @@
                     let badgeLabel = 'FILE';
 
                     if (item.category === 'apk') {
-                        if (item.apkIcon) {
-                            previewHtml = `
-                                <img src="${item.apkIcon}" alt="${this.escapeHtml(item.name)}" style="width: 82px; height: 82px; border-radius: 18px; object-fit: cover; border: 2px solid rgba(16,185,129,0.5); box-shadow: 0 6px 16px rgba(0,0,0,0.45);">
-                            `;
-                        } else {
-                            previewHtml = `
-                                <div style="text-align: center;">
-                                    <i class="fa-brands fa-android" style="font-size: 3rem; color: var(--accent-green);"></i>
-                                    <div style="font-size: 0.72rem; font-weight: 800; color: var(--text-secondary); margin-top: 6px;">.APK</div>
-                                </div>
-                            `;
-                        }
+                        previewHtml = item.apkIcon
+                            ? `<img src="${item.apkIcon}" alt="${this.escapeHtml(item.name)}" style="width: 82px; height: 82px; border-radius: 18px; object-fit: cover; border: 2px solid rgba(16,185,129,0.5);">`
+                            : `<div style="text-align: center;"><i class="fa-brands fa-android" style="font-size: 3rem; color: var(--accent-green);"></i><div style="font-size: 0.72rem; font-weight: 800; color: var(--text-secondary); margin-top: 6px;">.APK</div></div>`;
                         badgeColor = 'var(--accent-green)';
                         badgeLabel = 'APK';
                     } else if (item.category === 'image') {
-                        previewHtml = item.isChunked
+                        previewHtml = (item.isChunked || item.sourceVaultConfig)
                             ? `<div style="text-align:center;"><i class="fa-solid fa-image" style="font-size:2.6rem; color:var(--accent-purple);"></i><div style="font-size:0.7rem; color:var(--text-secondary); margin-top:4px;">HD Image</div></div>`
                             : `<img src="${item.fileUrl}" alt="${this.escapeHtml(item.name)}" loading="lazy">`;
                         badgeColor = 'var(--accent-purple)';
                         badgeLabel = 'IMAGE';
                     } else if (item.category === 'video') {
-                        previewHtml = item.isChunked
+                        previewHtml = (item.isChunked || item.sourceVaultConfig)
                             ? `<div style="text-align:center;"><i class="fa-solid fa-film" style="font-size:2.6rem; color:var(--accent-gold);"></i><div style="font-size:0.7rem; color:var(--text-secondary); margin-top:4px;">Video Clip</div></div>`
-                            : `
-                                <video src="${item.fileUrl}" muted preload="metadata"></video>
-                                <div style="position: absolute; width: 42px; height: 42px; border-radius: 50%; background: rgba(168,85,247,0.88); display: flex; align-items: center; justify-content: center; color: #fff;">
-                                    <i class="fa-solid fa-play"></i>
-                                </div>
-                              `;
+                            : `<video src="${item.fileUrl}" muted preload="metadata"></video>
+                               <div style="position: absolute; width: 42px; height: 42px; border-radius: 50%; background: rgba(168,85,247,0.88); display: flex; align-items: center; justify-content: center; color: #fff;"><i class="fa-solid fa-play"></i></div>`;
                         badgeColor = 'var(--accent-gold)';
                         badgeLabel = 'VIDEO';
                     } else if (item.category === 'note') {
@@ -1807,41 +2017,33 @@
                         badgeLabel = 'NOTE';
                     } else {
                         const ext = (item.name.split('.').pop() || 'DOC').toUpperCase();
-                        previewHtml = `
-                            <div style="text-align: center;">
-                                <i class="fa-solid fa-file-lines" style="font-size: 2.8rem; color: var(--accent-blue);"></i>
-                                <div style="font-size: 0.72rem; font-weight: 800; color: var(--text-secondary); margin-top: 6px;">.${this.escapeHtml(ext)}</div>
-                            </div>
-                        `;
+                        previewHtml = `<div style="text-align: center;"><i class="fa-solid fa-file-lines" style="font-size: 2.8rem; color: var(--accent-blue);"></i><div style="font-size: 0.72rem; font-weight: 800; color: var(--text-secondary); margin-top: 6px;">.${this.escapeHtml(ext)}</div></div>`;
                         badgeLabel = ext;
                     }
 
                     const isSelected = state.selectedIds.has(item.id);
                     return `
-                        <div class="file-card ${isSelected ? 'selected' : ''}" id="card_${item.id}">
-                            <div class="file-thumb" onclick="app.openPreview('${item.id}')">
-                                <input type="checkbox" class="select-checkbox" 
-                                    ${isSelected ? 'checked' : ''} 
-                                    onclick="event.stopPropagation(); app.toggleSelect('${item.id}')">
+                        <div class="file-card ${isSelected ? 'selected' : ''}" id="card_${item.id}"
+                            onmousedown="app.startCardPress(event, '${item.id}')"
+                            onmousemove="app.moveCardPress(event)"
+                            onmouseup="app.cancelCardPress()"
+                            onmouseleave="app.cancelCardPress()"
+                            ontouchstart="app.startCardPress(event, '${item.id}')"
+                            ontouchmove="app.moveCardPress(event)"
+                            ontouchend="app.cancelCardPress()"
+                            ontouchcancel="app.cancelCardPress()"
+                            oncontextmenu="event.preventDefault();"
+                            onclick="app.handleCardClick('${item.id}')">
+                            <div class="select-indicator"><i class="fa-solid fa-check"></i></div>
+                            <div class="file-thumb">
                                 ${previewHtml}
                                 <span class="badge-type" style="color: ${badgeColor};">${badgeLabel}</span>
                                 <span class="badge-size">${this.formatBytes(item.sizeBytes)}</span>
                             </div>
                             <div class="file-info">
-                                <div class="file-title" onclick="app.openPreview('${item.id}')" title="${this.escapeHtml(item.name)}">${this.escapeHtml(item.name)}</div>
-                                <div style="font-size: 0.7rem; color: var(--text-muted);">
-                                    ${new Date(item.uploadedAt).toLocaleString()}
-                                </div>
-                                <div style="display: flex; gap: 5px; margin-top: auto; padding-top: 6px;">
-                                    <button class="btn-gradient" style="flex: 1; padding: 7px 6px; font-size: 0.74rem; border-radius: 9px;" onclick="app.downloadFile('${item.id}')">
-                                        <i class="fa-solid fa-download"></i> Download
-                                    </button>
-                                    <button class="btn-glass" style="padding: 7px 9px; font-size: 0.75rem; border-radius: 9px; color: var(--accent-blue);" title="Copy Share Link" onclick="app.shareFile('${item.id}')">
-                                        <i class="fa-solid fa-share-nodes"></i>
-                                    </button>
-                                    <button class="btn-glass" style="padding: 7px 9px; font-size: 0.75rem; border-radius: 9px; color: var(--accent-red);" title="Delete" onclick="app.deleteFile('${item.id}')">
-                                        <i class="fa-solid fa-trash-can"></i>
-                                    </button>
+                                <div class="file-title" title="${this.escapeHtml(item.name)}">${this.escapeHtml(item.name)}</div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted);">
+                                    ${new Date(item.uploadedAt).toLocaleDateString()} • Hold to select
                                 </div>
                             </div>
                         </div>
@@ -1945,7 +2147,8 @@
 
                 if (confirm(`Delete "${item.name}" permanently from this Firebase Vault?`)) {
                     await remove(ref(storageDb, `cloudFiles/${state.currentUser}/${fileId}`));
-                    if (item.isChunked) {
+                    await localCache.remove('fileData', `${state.currentUser}_${item.sourceFileId || fileId}`);
+                    if (item.isChunked && !item.sourceVaultConfig) {
                         await remove(ref(storageDb, `cloudFileChunks/${state.currentUser}/${fileId}`));
                     }
                     if (item.shareId) {
@@ -1958,8 +2161,15 @@
             },
 
             // ==========================================
-            // MULTI-SELECT & MOVE TO ANOTHER FIREBASE VAULT
+            // MULTI-SELECT & INSTANT SWITCH FIREBASE VAULT
             // ==========================================
+            syncCardSelectionUI() {
+                document.querySelectorAll('.file-card').forEach(card => {
+                    const id = card.id.replace('card_', '');
+                    card.classList.toggle('selected', state.selectedIds.has(id));
+                });
+            },
+
             toggleSelect(fileId) {
                 if (state.selectedIds.has(fileId)) {
                     state.selectedIds.delete(fileId);
@@ -1967,7 +2177,7 @@
                     state.selectedIds.add(fileId);
                 }
                 this.updateBulkToolbar();
-                this.renderFiles();
+                this.syncCardSelectionUI();
             },
 
             selectAllVisible() {
@@ -1983,13 +2193,13 @@
                 }
                 list.forEach(item => state.selectedIds.add(item.id));
                 this.updateBulkToolbar();
-                this.renderFiles();
+                this.syncCardSelectionUI();
             },
 
             clearSelection() {
                 state.selectedIds.clear();
                 this.updateBulkToolbar();
-                this.renderFiles();
+                this.syncCardSelectionUI();
             },
 
             updateBulkToolbar() {
@@ -2010,7 +2220,7 @@
 
                 const otherVaults = Object.values(state.vaults || {}).filter(v => v.id !== state.activeVaultId);
                 if (otherVaults.length === 0) {
-                    this.showToast('⚠️ Transfer karne ke liye kam se kam 1 aur Firebase Vault add karein.');
+                    this.showToast('⚠️ Switch karne ke liye kam se kam 1 aur Firebase Vault add karein.');
                     this.openFirebaseModal();
                     return;
                 }
@@ -2029,8 +2239,9 @@
                 const targetVaultId = document.getElementById('targetVaultSelect').value;
                 const deleteFromSource = document.getElementById('deleteFromSourceCheck').checked;
                 const targetVault = state.vaults[targetVaultId];
+                const currentVault = state.vaults[state.activeVaultId];
 
-                if (!ids.length || !targetVault || !storageDb || !state.currentUser) return;
+                if (!ids.length || !targetVault || !currentVault || !storageDb || !state.currentUser) return;
 
                 const btn = document.getElementById('confirmMoveBtn');
                 const statusEl = document.getElementById('moveStatusMsg');
@@ -2055,40 +2266,35 @@
                         const item = state.files[fileId];
                         if (!item) continue;
 
-                        statusEl.innerText = `⏳ Transferring (${i + 1}/${ids.length}): ${item.name}...`;
+                        statusEl.innerText = `⚡ Instant Switching (${i + 1}/${ids.length}): ${item.name}...`;
 
-                        const fullDataUrl = await this.assembleFileDataUrl(storageDb, state.currentUser, item);
-                        const clonedMeta = { ...item };
+                        // Bina heavy data re-upload kiye sirf metadata/pointer naye Firebase mein shift karein
+                        const switchedMeta = {
+                            ...item,
+                            fileUrl: '', // Heavy data dubara upload nahi hoga
+                            sourceFileId: item.sourceFileId || item.id,
+                            sourceVaultConfig: item.sourceVaultConfig || {
+                                apiKey: currentVault.apiKey,
+                                authDomain: currentVault.authDomain || '',
+                                databaseURL: currentVault.databaseURL,
+                                projectId: currentVault.projectId,
+                                storageBucket: currentVault.storageBucket || '',
+                                messagingSenderId: currentVault.messagingSenderId || '',
+                                appId: currentVault.appId || ''
+                            }
+                        };
 
-                        await this.saveDataUrlWithChunking(targetDb, state.currentUser, fileId, clonedMeta, fullDataUrl);
-
-                        // Agar file ka share link bana hai toh uska vaultConfig bhi update karein
-                        if (item.shareId) {
-                            await update(ref(masterDb, `sharedLinks/${item.shareId}`), {
-                                vaultConfig: {
-                                    apiKey: targetVault.apiKey,
-                                    authDomain: targetVault.authDomain || '',
-                                    databaseURL: targetVault.databaseURL,
-                                    projectId: targetVault.projectId,
-                                    storageBucket: targetVault.storageBucket || '',
-                                    messagingSenderId: targetVault.messagingSenderId || '',
-                                    appId: targetVault.appId || ''
-                                }
-                            });
-                        }
+                        await set(ref(targetDb, `cloudFiles/${state.currentUser}/${fileId}`), switchedMeta);
 
                         if (deleteFromSource) {
                             await remove(ref(storageDb, `cloudFiles/${state.currentUser}/${fileId}`));
-                            if (item.isChunked) {
-                                await remove(ref(storageDb, `cloudFileChunks/${state.currentUser}/${fileId}`));
-                            }
                         }
                     }
 
                     state.selectedIds.clear();
                     this.updateBulkToolbar();
                     this.closeModal('moveVaultModal');
-                    this.showToast(`✅ ${ids.length} file(s) "${targetVault.serverName || targetVault.projectId}" mein transfer ho gayi!`);
+                    this.showToast(`⚡ ${ids.length} file(s) bina re-upload kiye "${targetVault.serverName || targetVault.projectId}" mein switch ho gayi!`);
                 } catch (err) {
                     statusEl.innerText = '❌ Error: ' + err.message;
                 } finally {
@@ -2127,7 +2333,7 @@
                     for (const id of ids) {
                         const item = state.files[id];
                         await remove(ref(storageDb, `cloudFiles/${state.currentUser}/${id}`));
-                        if (item && item.isChunked) {
+                        if (item && item.isChunked && !item.sourceVaultConfig) {
                             await remove(ref(storageDb, `cloudFileChunks/${state.currentUser}/${id}`));
                         }
                         if (item && item.shareId) {
@@ -2385,4 +2591,4 @@
         window.addEventListener('DOMContentLoaded', () => app.init());
     </script>
 </body>
-    </html>
+</html>
