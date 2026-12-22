@@ -723,6 +723,9 @@
                         <button class="btn-gradient" style="padding: 9px 16px; font-size: 0.82rem;" onclick="app.openNoteEditor()">
                             <i class="fa-solid fa-pen-to-square"></i> + Write New Note
                         </button>
+                        <button class="btn-glass" style="padding: 9px 14px; font-size: 0.82rem; border-color: rgba(56,189,248,0.45); color: var(--accent-blue);" onclick="app.openLinkModal()">
+                            <i class="fa-solid fa-link"></i> + Add Link Button
+                        </button>
                     </div>
                 </div>
 
@@ -751,6 +754,7 @@
                     <button class="cat-chip" id="chip-video" onclick="app.setCategory('video')"><i class="fa-solid fa-video"></i> Video Clips</button>
                     <button class="cat-chip" id="chip-doc" onclick="app.setCategory('doc')"><i class="fa-solid fa-file-lines"></i> Files & Docs</button>
                     <button class="cat-chip" id="chip-note" onclick="app.setCategory('note')"><i class="fa-solid fa-note-sticky"></i> Notes</button>
+                    <button class="cat-chip" id="chip-link" onclick="app.setCategory('link')"><i class="fa-solid fa-link"></i> Links</button>
                 </div>
 
                 <div style="position: relative; width: 100%; max-width: 300px;">
@@ -915,6 +919,45 @@
                     <button type="button" class="btn-glass" style="padding: 10px 16px;" onclick="app.closeModal('noteModal')">Cancel</button>
                     <button type="submit" class="btn-gradient" style="padding: 10px 20px;">
                         <i class="fa-solid fa-floppy-disk"></i> Save Note to Vault
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- LINK BUTTON CREATE / EDIT MODAL -->
+    <div class="modal" id="linkModal" onclick="if(event.target===this) app.closeModal('linkModal')">
+        <div class="modal-content" style="max-width: 480px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h3 id="linkModalTitle" style="font-size: 1.08rem; font-weight: 800;">
+                    <i class="fa-solid fa-link gradient-text"></i> Add Link Button
+                </h3>
+                <button class="btn-glass" style="padding: 6px 11px;" onclick="app.closeModal('linkModal')">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="event.preventDefault(); app.saveLink();">
+                <input type="hidden" id="editLinkId">
+                <div class="form-group">
+                    <label>Button Name *</label>
+                    <input type="text" id="linkTitleInp" class="form-control" placeholder="e.g. YouTube, My Website, Study Portal..." required>
+                </div>
+                <div class="form-group">
+                    <label>Website / Link URL *</label>
+                    <input type="url" id="linkUrlInp" class="form-control" placeholder="https://example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Button Image / Icon (Optional)</label>
+                    <input type="file" id="linkIconInput" accept="image/*" class="form-control" onchange="app.previewLinkIcon(this.files[0])">
+                    <div id="linkIconPreviewBox" style="margin-top: 10px; display: none; align-items: center; gap: 12px;">
+                        <img id="linkIconPreviewImg" src="" style="width: 58px; height: 58px; border-radius: 14px; object-fit: cover; border: 1px solid var(--accent-blue);">
+                        <span style="font-size: 0.76rem; color: var(--accent-green); font-weight: 700;">✓ Image Ready</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
+                    <button type="button" class="btn-glass" style="padding: 10px 16px;" onclick="app.closeModal('linkModal')">Cancel</button>
+                    <button type="submit" class="btn-gradient" style="padding: 10px 20px;">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Link Button
                     </button>
                 </div>
             </form>
@@ -1119,7 +1162,8 @@
             activeVaultListener: null,
             selectedIds: new Set(),
             pendingApkFile: null,
-            pendingApkIconDataUrl: null
+            pendingApkIconDataUrl: null,
+            pendingLinkIconDataUrl: null
         };
 
         const app = {
@@ -1189,7 +1233,12 @@
                 if (state.selectedIds.size > 0) {
                     this.toggleSelect(fileId);
                 } else {
-                    this.openPreview(fileId);
+                    const item = state.files[fileId];
+                    if (item && item.category === 'link' && item.linkUrl) {
+                        window.open(item.linkUrl, '_blank', 'noopener,noreferrer');
+                    } else {
+                        this.openPreview(fileId);
+                    }
                 }
             },
 
@@ -1935,7 +1984,7 @@
 
             setCategory(cat) {
                 state.activeCategory = cat;
-                ['all', 'apk', 'image', 'video', 'doc', 'note'].forEach(c => {
+                ['all', 'apk', 'image', 'video', 'doc', 'note', 'link'].forEach(c => {
                     document.getElementById(`chip-${c}`).classList.toggle('active', c === cat);
                 });
                 this.renderFiles();
@@ -2015,6 +2064,12 @@
                         previewHtml = `<div class="note-thumb-preview">${this.escapeHtml(item.noteText || '')}</div>`;
                         badgeColor = 'var(--accent-green)';
                         badgeLabel = 'NOTE';
+                    } else if (item.category === 'link') {
+                        previewHtml = item.linkIcon
+                            ? `<img src="${item.linkIcon}" alt="${this.escapeHtml(item.name)}" style="width: 100%; height: 100%; object-fit: cover;">`
+                            : `<div style="text-align: center;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 2.7rem; color: var(--accent-blue);"></i><div style="font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); margin-top: 6px;">OPEN LINK</div></div>`;
+                        badgeColor = 'var(--accent-blue)';
+                        badgeLabel = 'LINK';
                     } else {
                         const ext = (item.name.split('.').pop() || 'DOC').toUpperCase();
                         previewHtml = `<div style="text-align: center;"><i class="fa-solid fa-file-lines" style="font-size: 2.8rem; color: var(--accent-blue);"></i><div style="font-size: 0.72rem; font-weight: 800; color: var(--text-secondary); margin-top: 6px;">.${this.escapeHtml(ext)}</div></div>`;
@@ -2411,6 +2466,79 @@
                     this.showToast(editId ? '✅ Note updated!' : '📝 Note saved to your Personal Firebase!');
                 } catch (err) {
                     this.showToast('❌ Error saving note: ' + err.message);
+                }
+            },
+
+            openLinkModal(fileId = null) {
+                if (!storageDb) {
+                    this.showToast('⚠️ Link save karne ke liye pehle apna personal Firebase add karein!');
+                    this.openFirebaseModal();
+                    return;
+                }
+                state.pendingLinkIconDataUrl = null;
+                document.getElementById('linkIconInput').value = '';
+
+                if (fileId && state.files[fileId]) {
+                    const item = state.files[fileId];
+                    document.getElementById('linkModalTitle').innerHTML = `<i class="fa-solid fa-pen gradient-text"></i> Edit Link Button`;
+                    document.getElementById('editLinkId').value = fileId;
+                    document.getElementById('linkTitleInp').value = item.name || '';
+                    document.getElementById('linkUrlInp').value = item.linkUrl || '';
+                    if (item.linkIcon) {
+                        state.pendingLinkIconDataUrl = item.linkIcon;
+                        document.getElementById('linkIconPreviewImg').src = item.linkIcon;
+                        document.getElementById('linkIconPreviewBox').style.display = 'flex';
+                    } else {
+                        document.getElementById('linkIconPreviewBox').style.display = 'none';
+                    }
+                } else {
+                    document.getElementById('linkModalTitle').innerHTML = `<i class="fa-solid fa-link gradient-text"></i> Add Link Button`;
+                    document.getElementById('editLinkId').value = '';
+                    document.getElementById('linkTitleInp').value = '';
+                    document.getElementById('linkUrlInp').value = '';
+                    document.getElementById('linkIconPreviewBox').style.display = 'none';
+                }
+                this.openModal('linkModal');
+            },
+
+            async previewLinkIcon(imgFile) {
+                if (!imgFile) return;
+                const compressed = await this.compressImage(imgFile, 300);
+                state.pendingLinkIconDataUrl = compressed;
+                document.getElementById('linkIconPreviewImg').src = compressed;
+                document.getElementById('linkIconPreviewBox').style.display = 'flex';
+            },
+
+            async saveLink() {
+                if (!state.currentUser || !storageDb) return;
+
+                const editId = document.getElementById('editLinkId').value;
+                const name = document.getElementById('linkTitleInp').value.trim();
+                let url = document.getElementById('linkUrlInp').value.trim();
+                if (!name || !url) return;
+
+                if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+
+                const fileId = editId || ('link_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6));
+                const payload = {
+                    id: fileId,
+                    name: name,
+                    category: 'link',
+                    linkUrl: url,
+                    linkIcon: state.pendingLinkIconDataUrl || null,
+                    mimeType: 'text/url',
+                    sizeBytes: new Blob([url]).size,
+                    fileUrl: url,
+                    isChunked: false,
+                    uploadedAt: Date.now()
+                };
+
+                try {
+                    await set(ref(storageDb, `cloudFiles/${state.currentUser}/${fileId}`), payload);
+                    this.closeModal('linkModal');
+                    this.showToast(editId ? '✅ Link updated!' : '🔗 Link button saved to Vault!');
+                } catch (err) {
+                    this.showToast('❌ Error saving link: ' + err.message);
                 }
             },
 
